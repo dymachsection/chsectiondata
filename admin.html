@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="lus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinthar Branch Y.M.A., Chawngbawla Section — Admin Panel</title>
+  <style>
+    :root {
+      --header-bg: #991b1b;
+      --header-bg-end: #7f1d1d;
+      --btn-bg: #991b1b;
+      --btn-hover: #7f1d1d;
+      --accent: #991b1b;
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-light: #fffbeb;
+      --page-bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--page-bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* LOGIN GATE (ZERO PIN HINT) */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border-top: 5px solid var(--gold-bright);
+      text-align: center;
+    }
+    .login-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-bright);
+      background: #991b1b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .login-card h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 4px;
+    }
+    .login-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .login-error {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* ADMIN APP LAYOUT */
+    #adminApp { display: none; flex-direction: column; min-height: 100vh; }
+
+    .site-header {
+      background: linear-gradient(135deg, var(--header-bg-end) 0%, var(--header-bg) 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--gold-bright);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    }
+    .header-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text h1 { font-size: 1.12rem; font-weight: 800; }
+    .brand-text .sub { color: #fde68a; font-size: 0.8rem; font-weight: 700; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .sync-badge.live .sync-dot { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .sync-badge.syncing .sync-dot { background: #38bdf8; }
+
+    /* GOOGLE SHEETS URL SETUP BAR */
+    .sheets-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #334155;
+      padding: 10px 18px;
+    }
+    .sheets-bar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .sheets-bar input {
+      flex: 1;
+      min-width: 240px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+    }
+
+    /* NAVIGATION */
+    .nav-bar {
+      background: rgba(0, 0, 0, 0.28);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.94);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.16); }
+    .nav-tab.active {
+      background: var(--gold-bright);
+      color: #1c1300;
+      font-weight: 800;
+    }
+
+    /* MAIN */
+    .main-container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* CARDS & GRIDS */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.08rem; font-weight: 800; color: var(--accent); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-box.gold { border-left-color: var(--gold-bright); }
+    .stat-box.green { border-left-color: var(--success); }
+    .stat-box.blue { border-left-color: #1d4ed8; }
+    .stat-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .stat-value { font-size: 1.55rem; font-weight: 800; margin: 3px 0; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); }
+
+    /* FORMS & INPUTS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; position: relative; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      padding: 2px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
+    }
+
+    /* AUTOCOMPLETE DROPDOWN */
+    .ac-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 9px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+    }
+    .ac-list.open { display: block; }
+    .ac-item {
+      padding: 8px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .ac-item:hover { background: var(--gold-light); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--btn-bg); color: #fff; }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-gold { background: var(--gold-bright); color: #1c1300; border-color: #b45309; }
+    .btn-gold:hover { background: #fbbf24; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline-light { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+
+    /* TABLES */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 640px; }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-gold { background: var(--gold-light); color: #92400e; border: 1px solid #fde68a; }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .site-footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 16px 20px;
+      margin-top: 30px;
+      border-top: 4px solid var(--gold-bright);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PRIVATE ADMIN LOGIN SCREEN (NO PIN HINT DISPLAYED) -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg viewBox="0 0 100 100" width="64" height="64" aria-label="YMA Emblem">
+          <circle cx="50" cy="50" r="46" fill="#991b1b" stroke="#f59e0b" stroke-width="4"/>
+          <polygon points="50,15 81,50 50,85 19,50" fill="none" stroke="#fde68a" stroke-width="3"/>
+          <text x="50" y="47" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="sans-serif">Y.M.A.</text>
+          <text x="50" y="63" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700" font-family="sans-serif">DINTHAR</text>
+        </svg>
+      </div>
+      <h1>DINTHAR BRANCH Y.M.A.<br/>CHAWNGBAWLA SECTION</h1>
+      <p>Hruaitute Tan Chauh — Admin Control Portal</p>
+
+      <div class="login-error" id="loginError">Admin PIN a dik lo. Chhu nawn leh rawh.</div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field" style="text-align:left; margin-bottom:14px;">
+          <label for="adminPinInput">Admin PIN / Password</label>
+          <input type="password" id="adminPinInput" placeholder="Admin PIN chhu lut rawh" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; font-size:0.92rem;">
+          Admin Portal-ah Lut Rawh
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. AUTHENTICATED ADMIN CONTROL PORTAL -->
+  <div id="adminApp">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-wrap" id="adminHeaderLogo"></div>
+          <div class="brand-text">
+            <h1>ADMIN PORTAL — CHAWNGBAWLA SECTION</h1>
+            <div class="sub">Dinthar Branch Y.M.A., Dinthar Veng, Aizawl - 796001</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="sync-badge" id="syncStatusBadge">
+            <span class="sync-dot"></span>
+            <span id="syncStatusLabel">Local Draft</span>
+          </div>
+          <button type="button" class="btn btn-gold" id="btnPublishLive">
+            &#9729; Save &amp; Publish Live to Google Sheets
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btnLoadFromSheets">
+            &#8635; Load Sheets
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btnLogout">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- GOOGLE SHEETS WEB APP URL CONFIG BAR -->
+      <div class="sheets-bar">
+        <div class="sheets-bar-inner">
+          <span style="font-size:0.78rem; font-weight:700; color:#fde68a;">Google Apps Script URL:</span>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button type="button" class="btn btn-gold btn-sm" id="btnSaveScriptUrl">Save URL &amp; Connect</button>
+          <span id="lastSyncTime" style="font-size:0.75rem; color:#94a3b8;">Last sync: -</span>
+        </div>
+      </div>
+
+      <!-- ADMIN NAVIGATION TABS -->
+      <nav class="nav-bar">
+        <div class="nav-inner" id="adminNav">
+          <button type="button" class="nav-tab active" data-tab="tab-notices">Thupuan &amp; Home</button>
+          <button type="button" class="nav-tab" data-tab="tab-residents">Section Profile (Mihring)</button>
+          <button type="button" class="nav-tab" data-tab="tab-mitthi">Mitthi Chhinchhiahna</button>
+          <button type="button" class="nav-tab" data-tab="tab-chhiatni">Chhiatni Fund</button>
+          <button type="button" class="nav-tab" data-tab="tab-leaders">Hruaitute</button>
+          <button type="button" class="nav-tab" data-tab="tab-activities">Hmalakna &amp; Sports</button>
+          <button type="button" class="nav-tab" data-tab="tab-assets">Bungrua &amp; Sum</button>
+          <button type="button" class="nav-tab" data-tab="tab-rules">Dan Bu &amp; Gallery</button>
+          <button type="button" class="nav-tab" data-tab="tab-settings">Theme, Logo &amp; Backup</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-container">
+
+      <!-- TAB 1: THUPUAN & HOME -->
+      <section id="tab-notices" class="tab-panel active">
+        <div class="grid-4" id="adminQuickStats"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="noticeFormTitle">Thupuan (Notice) Thar Dah Luhna</h2>
+          </div>
+          <form id="noticeForm">
+            <input type="hidden" id="noticeEditId" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Ni (Date)</label>
+                <input type="text" id="noticeDate" placeholder="05/12/2026" required />
+              </div>
+              <div class="field">
+                <label>Thupuan Thupui (Title)</label>
+                <input type="text" id="noticeTitle" placeholder="Entirnan: Section Hnatlangpui" required />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Thupuan Kimchang</label>
+              <textarea id="noticeText" rows="3" placeholder="Thupuan thu ziak rawh..." required></textarea>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveNotice">Save Thupuan</button>
+              <button type="button" class="btn btn-outline" id="btnCancelNotice" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Thupuan Awm Mek te</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ni</th>
+                  <th>Thupui</th>
+                  <th>Thu Kimchang</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminNoticesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SECTION PROFILE (MIHRING DETAILS SHEET) -->
+      <section id="tab-residents" class="tab-panel">
+        <div class="grid-4" id="adminResStatsGrid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="resFormTitle">Mihring Thar Dah Luhna (Section Profile)</h2>
+          </div>
+          <form id="residentForm">
+            <input type="hidden" id="resEditId" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Hming Pum *</label>
+                <input type="text" id="resHming" placeholder="Hming pum chhu lut rawh" required />
+              </div>
+              <div class="field">
+                <label>Mipa / Hmeichhia *</label>
+                <select id="resGender">
+                  <option value="Mipa">Mipa</option>
+                  <option value="Hmeichhia">Hmeichhia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Pianni (Date of Birth) *</label>
+                <input type="date" id="resDob" required />
+              </div>
+              <div class="field">
+                <label>Kum (Auto-calculated)</label>
+                <input type="text" id="resAgePreview" readonly value="0 kum" style="background:#f8fafc; font-weight:700;" />
+              </div>
+              <div class="field">
+                <label>Kohhran *</label>
+                <input type="text" id="resKohhran" list="kohhranOptions" placeholder="Presbyterian, Baptist, etc." required />
+                <datalist id="kohhranOptions">
+                  <option value="Presbyterian"></option>
+                  <option value="Baptist"></option>
+                  <option value="UPC (NEI)"></option>
+                  <option value="UPC (Mizoram)"></option>
+                  <option value="Salvation Army"></option>
+                  <option value="Roman Catholic"></option>
+                  <option value="Seventh-day Adventist"></option>
+                  <option value="Isua Krista Kohhran"></option>
+                </datalist>
+              </div>
+              <div class="field">
+                <label>Pa Hming</label>
+                <input type="text" id="resPa" placeholder="Pa hming" />
+              </div>
+              <div class="field">
+                <label>Nu Hming</label>
+                <input type="text" id="resNu" placeholder="Nu hming" />
+              </div>
+              <div class="field">
+                <label>House No. *</label>
+                <input type="text" id="resHouse" placeholder="Entirnan: C-101" required />
+              </div>
+              <div class="field">
+                <label>Bial / Kawn *</label>
+                <input type="text" id="resBial" list="bialOptions" placeholder="Bial 1-na, etc." required />
+                <datalist id="bialOptions">
+                  <option value="Bial 1-na"></option>
+                  <option value="Bial 2-na"></option>
+                  <option value="Bial 3-na"></option>
+                  <option value="Bial 4-na"></option>
+                </datalist>
+              </div>
+              <div class="field">
+                <label>Phone No.</label>
+                <input type="text" id="resPhone" placeholder="Phone number" />
+              </div>
+              <div class="field">
+                <label>Aadhaar No.</label>
+                <input type="text" id="resAadhaar" placeholder="12-digit Aadhaar (optional)" />
+              </div>
+              <div class="field">
+                <label>EPIC Voter ID</label>
+                <input type="text" id="resEpic" placeholder="Voter ID (optional)" />
+              </div>
+              <div class="field">
+                <label>Y.M.A. Member</label>
+                <select id="resYma">
+                  <option value="Aw">Aw</option>
+                  <option value="Aih">Aih</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Member Category</label>
+                <select id="resCategory">
+                  <option value="Annual Member">Annual Member</option>
+                  <option value="Life Member">Life Member</option>
+                  <option value="Patron Member">Patron Member</option>
+                  <option value="-">- (YMA Member lo tan)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveRes">Save Mihring</button>
+              <button type="button" class="btn btn-outline" id="btnCancelRes" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Mihring Details Sheet List</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAdminResCsv">Download CSV</button>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="adminResSearch" placeholder="Hming, House No., Bial, Phone zawnna..." style="min-width:240px; flex:1;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sl.</th>
+                  <th>Hming Pum</th>
+                  <th>Gender</th>
+                  <th>Pianni (Kum)</th>
+                  <th>Kohhran</th>
+                  <th>House &amp; Bial</th>
+                  <th>Phone</th>
+                  <th>Aadhaar</th>
+                  <th>Y.M.A.</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminResBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MITTHI CHHINCHHIAHNA -->
+      <section id="tab-mitthi" class="tab-panel">
+        <div class="grid-3" id="adminMitthiStats"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="mitthiFormTitle">Mitthi Chhinchhiahna Dah Luhna</h2>
+          </div>
+          <form id="mitthiForm" autocomplete="off">
+            <input type="hidden" id="mitthiEditId" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Hming Pum (Section Profile aṭangin thlan theih / ziah chawp) *</label>
+                <input type="text" id="mitthiName" placeholder="Hming chhu lut rawh..." required />
+                <div class="ac-list" id="mitthiAcList"></div>
+              </div>
+              <div class="field">
+                <label>Mipa / Hmeichhia</label>
+                <select id="mitthiGender">
+                  <option value="Mipa">Mipa</option>
+                  <option value="Hmeichhia">Hmeichhia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Kum</label>
+                <input type="number" id="mitthiAge" min="0" max="130" placeholder="Kum" required />
+              </div>
+              <div class="field">
+                <label>Kohhran</label>
+                <input type="text" id="mitthiKohhran" list="kohhranOptions" placeholder="Kohhran" required />
+              </div>
+              <div class="field">
+                <label>House No.</label>
+                <input type="text" id="mitthiHouse" placeholder="House No." required />
+              </div>
+              <div class="field">
+                <label>Bial / Kawn</label>
+                <input type="text" id="mitthiBial" list="bialOptions" placeholder="Bial" required />
+              </div>
+              <div class="field">
+                <label>Thih Ni (Calendar) *</label>
+                <input type="date" id="mitthiDate" required />
+              </div>
+              <div class="field">
+                <label>Thih Hun (12-Hour Clock) *</label>
+                <div style="display:flex; gap:5px;">
+                  <select id="mitthiHour"></select>
+                  <select id="mitthiMin"></select>
+                  <select id="mitthiAmPm">
+                    <option value="A.M.">A.M.</option>
+                    <option value="P.M.">P.M.</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Ruang Chhuak (Hmun danga phurh chhuah)</label>
+                <select id="mitthiRuang">
+                  <option value="Aih">Aih (Vengchhungah vui)</option>
+                  <option value="Aw">Aw (Ruang chhuak)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Ruang Chhuahna Hmun / Remark</label>
+                <input type="text" id="mitthiRemark" placeholder="Entirnan: Vengchhungah vui / Lunglei-ah phurh" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveMitthi">Save Mitthi Chhinchhiahna</button>
+              <button type="button" class="btn btn-outline" id="btnCancelMitthi" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Mitthi Chhinchhiahna Record</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sl.</th>
+                  <th>Hming</th>
+                  <th>Gender / Kum</th>
+                  <th>Kohhran</th>
+                  <th>House &amp; Bial</th>
+                  <th>Thih Ni &amp; Hun</th>
+                  <th>Ruang Chhuak</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminMitthiBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CHHIATNI FUND -->
+      <section id="tab-chhiatni" class="tab-panel">
+        <div class="grid-4" id="adminChhiatniYearSummary"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="chhiatniFormTitle">Chhiatni Fund Dah Luhna</h2>
+          </div>
+          <form id="chhiatniForm" autocomplete="off">
+            <input type="hidden" id="chhiatniEditId" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Kum (Year) *</label>
+                <input type="text" id="chhiatniYear" list="chhiatniYearOptions" value="2026" required />
+                <datalist id="chhiatniYearOptions"></datalist>
+              </div>
+              <div class="field">
+                <label>Hming (Section Profile aṭangin thlan theih / ziah chawp) *</label>
+                <input type="text" id="chhiatniHming" placeholder="Thawhtu hming..." required />
+                <div class="ac-list" id="chhiatniAcList"></div>
+              </div>
+              <div class="field">
+                <label>House No. *</label>
+                <input type="text" id="chhiatniHouse" placeholder="House No." required />
+              </div>
+              <div class="field">
+                <label>Bial *</label>
+                <input type="text" id="chhiatniBial" list="bialOptions" placeholder="Bial" required />
+              </div>
+              <div class="field">
+                <label>Thawh Zât (₹) *</label>
+                <input type="number" id="chhiatniAmount" min="0" value="500" required />
+              </div>
+              <div class="field">
+                <label>Ṭul Dang (Receipt / Note)</label>
+                <input type="text" id="chhiatniTulDang" placeholder="Entirnan: Receipt #01" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveChhiatni">Save Chhiatni Fund</button>
+              <button type="button" class="btn btn-outline" id="btnCancelChhiatni" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="adminChhiatniTableTitle">Chhiatni Fund Record</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="adminChhiatniFilterYear"></select>
+              <span class="badge badge-green" id="adminChhiatniSumBadge">Total: ₹0</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sl.</th>
+                  <th>Kum</th>
+                  <th>Hming</th>
+                  <th>House No.</th>
+                  <th>Bial</th>
+                  <th>Thawh Zât (₹)</th>
+                  <th>Ṭul Dang</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminChhiatniBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: HRUAITUTE (LEADER, ASST. LEADER, SECRETARY, ASST. SECRETARY, TREASURER, FIN. SECRETARY) -->
+      <section id="tab-leaders" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="leaderFormTitle">Tunlai Hruaitute Dah Luh / Thlakna</h2>
+          </div>
+          <form id="leaderForm">
+            <input type="hidden" id="leaderEditId" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Nihna (Designation) *</label>
+                <select id="leaderNihna">
+                  <option value="Leader">Leader</option>
+                  <option value="Asst. Leader">Asst. Leader</option>
+                  <option value="Secretary">Secretary</option>
+                  <option value="Asst. Secretary">Asst. Secretary</option>
+                  <option value="Treasurer">Treasurer</option>
+                  <option value="Fin. Secretary">Fin. Secretary</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Hming *</label>
+                <input type="text" id="leaderHming" placeholder="Hruaitu hming" required />
+              </div>
+              <div class="field">
+                <label>Phone No. *</label>
+                <input type="text" id="leaderPhone" placeholder="Phone number" required />
+              </div>
+              <div class="field">
+                <label>Bial</label>
+                <input type="text" id="leaderBial" list="bialOptions" placeholder="Bial" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveLeader">Save Hruaitu</button>
+              <button type="button" class="btn btn-outline" id="btnCancelLeader" style="display:none;">Cancel</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nihna</th>
+                  <th>Hming</th>
+                  <th>Phone</th>
+                  <th>Bial</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeadersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="pastLeaderFormTitle">Kum Hrang Hranga Hruaitu Lo Ni Tawhte (+ Kum Thar Belh)</h2>
+          </div>
+          <form id="pastLeaderForm">
+            <input type="hidden" id="pastLeaderEditId" />
+            <div class="form-grid">
+              <div class="field"><label>Kum *</label><input type="text" id="plYear" placeholder="2026" required /></div>
+              <div class="field"><label>Leader *</label><input type="text" id="plLeader" required /></div>
+              <div class="field"><label>Asst. Leader *</label><input type="text" id="plAsstLeader" required /></div>
+              <div class="field"><label>Secretary *</label><input type="text" id="plSecretary" required /></div>
+              <div class="field"><label>Asst. Secretary</label><input type="text" id="plAsstSecretary" /></div>
+              <div class="field"><label>Treasurer *</label><input type="text" id="plTreasurer" required /></div>
+              <div class="field"><label>Fin. Secretary *</label><input type="text" id="plFinSecretary" required /></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSavePastLeader">Save Kum Hruaitute</button>
+              <button type="button" class="btn btn-outline" id="btnCancelPastLeader" style="display:none;">Cancel</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kum</th>
+                  <th>Leader</th>
+                  <th>Asst. Leader</th>
+                  <th>Secretary</th>
+                  <th>Asst. Secretary</th>
+                  <th>Treasurer</th>
+                  <th>Fin. Secretary</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminPastLeadersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: HMALAKNA & SPORTS -->
+      <section id="tab-activities" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hmalakna &amp; Hnatlang Dah Luhna</h2>
+          </div>
+          <form id="activityForm">
+            <div class="form-grid">
+              <div class="field"><label>Ni / Hun</label><input type="text" id="actDate" placeholder="20/12/2026" required /></div>
+              <div class="field"><label>Hmalakna Hming</label><input type="text" id="actTitle" required /></div>
+              <div class="field">
+                <label>Dinhmun</label>
+                <select id="actStatus">
+                  <option value="Neih Leh Tur">Neih Leh Tur</option>
+                  <option value="Lo Neih Tawh">Lo Neih Tawh</option>
+                </select>
+              </div>
+              <div class="field"><label>Hmun &amp; Sawifiahna</label><input type="text" id="actDesc" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Hmalakna Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Ni</th><th>Hmalakna</th><th>Dinhmun</th><th>Sawifiahna</th><th>Action</th></tr></thead>
+              <tbody id="adminActivitiesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Sports Achievement Record</h2>
+          </div>
+          <form id="sportForm">
+            <div class="form-grid">
+              <div class="field"><label>Kum</label><input type="text" id="spYear" value="2026" required /></div>
+              <div class="field"><label>Infiamna Hming</label><input type="text" id="spEvent" required /></div>
+              <div class="field"><label>Lawmman / Hlawhtlinna</label><input type="text" id="spAch" placeholder="Champion / 1st Prize" required /></div>
+              <div class="field"><label>Remark</label><input type="text" id="spRemark" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Sports Record Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Kum</th><th>Event</th><th>Lawmman</th><th>Remark</th><th>Action</th></tr></thead>
+              <tbody id="adminSportsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: BUNGRUA & SUM DINHMUN -->
+      <section id="tab-assets" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Bungrua &amp; Hawhman Man Dah Luhna</h2>
+          </div>
+          <form id="assetForm">
+            <div class="form-grid">
+              <div class="field"><label>Bungraw Hming</label><input type="text" id="assetName" required /></div>
+              <div class="field"><label>Neih Zat</label><input type="number" id="assetQty" min="1" required /></div>
+              <div class="field"><label>Hawhman Ni Khat (₹)</label><input type="number" id="assetRate" min="0" required /></div>
+              <div class="field"><label>Mawhphurtu / Contact</label><input type="text" id="assetContact" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Bungrua Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Bungrua</th><th>Neih Zat</th><th>Hawhman (₹/ni)</th><th>Contact</th><th>Action</th></tr></thead>
+              <tbody id="adminAssetsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Section Sum Vawn Dan (Income &amp; Expense)</h2>
+          </div>
+          <form id="financeForm">
+            <div class="form-grid">
+              <div class="field"><label>Ni</label><input type="text" id="finDate" placeholder="12/12/2026" required /></div>
+              <div class="field"><label>Particulars (Thil Hming)</label><input type="text" id="finPart" required /></div>
+              <div class="field"><label>Sum Luhna (₹)</label><input type="number" id="finInc" min="0" value="0" /></div>
+              <div class="field"><label>Sum Hmanna (₹)</label><input type="number" id="finExp" min="0" value="0" /></div>
+              <div class="field"><label>Remark</label><input type="text" id="finRem" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Sum Record Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Ni</th><th>Particulars</th><th>Sum Luhna</th><th>Sum Hmanna</th><th>Remark</th><th>Action</th></tr></thead>
+              <tbody id="adminFinanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: INKAIHHRUAINA DAN & GALLERY -->
+      <section id="tab-rules" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inkaihhruaina Dan Bu Edit-na</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveRules">Save Dan Bu</button>
+          </div>
+          <textarea id="adminRulesText" rows="10"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Photo Album Link Dahna (Google Photos / Drive)</h2>
+          </div>
+          <form id="albumForm">
+            <div class="form-grid">
+              <div class="field"><label>Album Hming</label><input type="text" id="albTitle" required /></div>
+              <div class="field"><label>Album Link URL</label><input type="url" id="albUrl" placeholder="https://photos.google.com/..." required /></div>
+              <div class="field"><label>Sawifiahna</label><input type="text" id="albDesc" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Album Link Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Album Hming</th><th>Link</th><th>Sawifiahna</th><th>Action</th></tr></thead>
+              <tbody id="adminAlbumsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Thlalak Gallery Dah Luhna</h2>
+          </div>
+          <form id="photoForm">
+            <div class="form-grid">
+              <div class="field"><label>Thlalak Thupui</label><input type="text" id="phTitle" required /></div>
+              <div class="field">
+                <label>Category</label>
+                <select id="phCat">
+                  <option value="Hnatlang">Hnatlang</option>
+                  <option value="Infiamna">Infiamna</option>
+                  <option value="Programme">Programme</option>
+                  <option value="Hruaitute">Hruaitute</option>
+                </select>
+              </div>
+              <div class="field"><label>Ni</label><input type="text" id="phDate" placeholder="15/06/2026" /></div>
+              <div class="field"><label>Image URL / GitHub File Name</label><input type="text" id="phUrl" placeholder="hnatlang1.jpg emaw https://..." required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Thlalak Belh</button>
+          </form>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead><tr><th>Thupui</th><th>Category</th><th>Ni</th><th>URL</th><th>Action</th></tr></thead>
+              <tbody id="adminPhotosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: THEME, LOGO, FOOTER, PIN & BACKUP -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Theme, Heading, Button &amp; Background Rawng</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Heading (Header) Hnung Rawng</label>
+                <input type="color" id="setHeaderColor" value="#991b1b" />
+              </div>
+              <div class="field">
+                <label>Button &amp; Sub-Tab Rawng</label>
+                <input type="color" id="setBtnColor" value="#991b1b" />
+              </div>
+              <div class="field">
+                <label>Page Background Rawng</label>
+                <input type="color" id="setBgColor" value="#f1f5f9" />
+              </div>
+              <div class="field">
+                <label>Background Milem URL / File Name</label>
+                <input type="text" id="setBgImage" placeholder="Optional: background.jpg" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button type="button" class="btn btn-primary" id="btnSaveTheme">Save Theme Settings</button>
+              <button type="button" class="btn btn-outline" id="btnResetTheme">Reset Default Theme</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Y.M.A. Logo, Motto &amp; Footer Edit-na</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Y.M.A. Logo URL / GitHub File Name</label>
+                <input type="text" id="setLogoUrl" placeholder="yma-logo.png (ruak chuan default emblem)" />
+              </div>
+              <div class="field">
+                <label>Header Motto / Address</label>
+                <input type="text" id="setMotto" />
+              </div>
+              <div class="field">
+                <label>Footer Title</label>
+                <input type="text" id="setFooterTitle" />
+              </div>
+              <div class="field">
+                <label>Footer Address &amp; Motto</label>
+                <input type="text" id="setFooterSub" />
+              </div>
+              <div class="field">
+                <label>Footer Contact Numbers</label>
+                <input type="text" id="setFooterContact" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnSaveBranding">Save Logo &amp; Footer</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Admin PIN Thlakna (Change Password)</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Admin PIN Thar</label>
+                <input type="password" id="newPinInput" placeholder="PIN thar chhu lut rawh" />
+              </div>
+              <div class="field">
+                <label>Confirm Admin PIN Thar</label>
+                <input type="password" id="confirmPinInput" placeholder="Chhu nawn leh rawh" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnChangePin">Update Admin PIN</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">JSON Backup Export &amp; Import</h2>
+            </div>
+            <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+              Data zawng zawng backup file (.json)-a download leh restore-na:
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-gold" id="btnExportJson">Download Backup (.json)</button>
+              <label class="btn btn-outline" style="cursor:pointer;">
+                Import Backup (.json)
+                <input type="file" id="importJsonFile" accept=".json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      Dinthar Branch Y.M.A., Chawngbawla Section — Admin Control Panel (Dinthar Veng, Aizawl - 796001)
+    </footer>
+  </div>
+
+  <div class="toast" id="toastMsg">Saved</div>
+
+  <script>
+    // =========================================================================
+    // GOOGLE APPS SCRIPT LIVE SYNC CONFIGURATION
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwhzAmdalou58_HYQJ-U4428RV52feGmuSi50q8tBFJ7SLVFDgiOyQ5xGTt2rnFm-BH/exec";
+
+    (function () {
+      'use strict';
+
+      var DRAFT_KEY = 'yma_chawngbawla_admin_draft_v1';
+      var SCRIPT_URL_KEY = 'yma_chawngbawla_script_url_v1';
+      var SESSION_KEY = 'yma_chawngbawla_admin_auth_v1';
+
+      var DEFAULT_DATA = {
+        adminPin: '2026',
+        logoUrl: '',
+        motto: 'Dinthar Veng, Aizawl, Mizoram - 796001 | Kristian Nun Dan Tha Ngaihsan, Hunawl Hman That, Tanpui Ngaite Tanpui',
+        theme: {
+          headerColor: '#991b1b',
+          btnColor: '#991b1b',
+          syncBtnWithHeader: false,
+          bgColor: '#f1f5f9',
+          bgImage: '',
+          overlayOpacity: 82
+        },
+        footer: {
+          title: 'Dinthar Branch Y.M.A., Chawngbawla Section',
+          sub: 'Dinthar Veng, Aizawl, Mizoram - 796001 • "Tanpui Ngaite Tanpuitu"',
+          contact: 'Leader: 98623-41201 | Secretary: 98625-77410'
+        },
+        notices: [
+          { id: 1, date: '05/12/2026', title: 'Chawngbawla Section Hnatlangpui', text: 'Zirtawpni zing dar 7:00-ah Section chhung kawngpui leh tuihawk luankawr tihfai hnatlang neih tur a ni. Member zawng zawng thawk chhuak turin kan inngen e.' },
+          { id: 2, date: '12/12/2026', title: 'Kum 2026 Chhiatni Fund Khawn Khawm', text: 'Kum 2026 Chhiatni Fund la pe lote chuan Bial hruaitute hnenah emaw Treasurer hnenah pek fel vek tur a ni.' }
+        ],
+        residents: [
+          { id: 101, hming: 'Pu Lalhmangaiha', gender: 'Mipa', dob: '1978-04-14', kohhran: 'Presbyterian', paHming: 'Pu Rochhunga (L)', nuHming: 'Pi Lalkhumi', houseNo: 'C-101', bial: 'Bial 1-na', phone: '98623-41201', aadhaar: '', epic: 'MIZ1402918', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 102, hming: 'Pi Zothanpuii', gender: 'Hmeichhia', dob: '1981-09-22', kohhran: 'Presbyterian', paHming: 'Pu Thangliana', nuHming: 'Pi Liankimi', houseNo: 'C-101', bial: 'Bial 1-na', phone: '98623-41202', aadhaar: '', epic: 'MIZ1402919', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 103, hming: 'Tv. Vanlalruata', gender: 'Mipa', dob: '2001-02-10', kohhran: 'Presbyterian', paHming: 'Pu Lalhmangaiha', nuHming: 'Pi Zothanpuii', houseNo: 'C-101', bial: 'Bial 1-na', phone: '87309-11204', aadhaar: '', epic: 'MIZ2209811', ymaMember: 'Aw', memberCategory: 'Annual Member', isDeceased: false },
+          { id: 104, hming: 'Lalrindiki', gender: 'Hmeichhia', dob: '2013-06-18', kohhran: 'Presbyterian', paHming: 'Pu Lalhmangaiha', nuHming: 'Pi Zothanpuii', houseNo: 'C-101', bial: 'Bial 1-na', phone: '-', aadhaar: '', epic: '-', ymaMember: 'Aih', memberCategory: '-', isDeceased: false },
+          { id: 105, hming: 'Pu K. Lalthlamuana', gender: 'Mipa', dob: '1952-11-05', kohhran: 'Baptist', paHming: 'Pu K. Thangzuala (L)', nuHming: 'Pi Biakveli (L)', houseNo: 'C-108', bial: 'Bial 2-na', phone: '94361-55091', aadhaar: '', epic: 'MIZ1104822', ymaMember: 'Aw', memberCategory: 'Patron Member', isDeceased: false },
+          { id: 106, hming: 'Nl. Lalrinfeli', gender: 'Hmeichhia', dob: '1999-08-30', kohhran: 'UPC (NEI)', paHming: 'Pu R. Lalsangliana', nuHming: 'Pi Vanlalhruaii', houseNo: 'C-115', bial: 'Bial 3-na', phone: '89741-66209', aadhaar: '', epic: 'MIZ2108743', ymaMember: 'Aw', memberCategory: 'Annual Member', isDeceased: false },
+          { id: 107, hming: 'Pu H. Lalthanzuala', gender: 'Mipa', dob: '1986-01-25', kohhran: 'Salvation Army', paHming: 'Pu H. Rokhuma', nuHming: 'Pi Lalthanpari', houseNo: 'C-122', bial: 'Bial 4-na', phone: '98625-77410', aadhaar: '', epic: 'MIZ1705621', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 108, hming: 'Pi Lalnunmawii', gender: 'Hmeichhia', dob: '1950-03-12', kohhran: 'Roman Catholic', paHming: 'Pu Zoramthanga (L)', nuHming: 'Pi Chawngpuii (L)', houseNo: 'C-129', bial: 'Bial 4-na', phone: '96121-33489', aadhaar: '', epic: 'MIZ1093412', ymaMember: 'Aw', memberCategory: 'Patron Member', isDeceased: false }
+        ],
+        mitthi: [
+          { id: 201, name: 'Pu R. Thangkhuma', gender: 'Mipa', age: 76, kohhran: 'Presbyterian', houseNo: 'C-104', bial: 'Bial 1-na', deathDate: '2026-02-18', deathTime: '06:30 A.M.', ruangChhuak: 'Aih', remark: 'Vengchhungah vui' },
+          { id: 202, name: 'Pi Lalkhumi', gender: 'Hmeichhia', age: 81, kohhran: 'Baptist', houseNo: 'C-119', bial: 'Bial 3-na', deathDate: '2026-06-09', deathTime: '02:15 P.M.', ruangChhuak: 'Aw', remark: 'Lunglei-ah ruang phurh chhuah' },
+          { id: 203, name: 'Tv. Lalramnghaka', gender: 'Mipa', age: 29, kohhran: 'UPC (NEI)', houseNo: 'C-125', bial: 'Bial 4-na', deathDate: '2026-09-24', deathTime: '11:45 P.M.', ruangChhuak: 'Aih', remark: 'Vengchhungah vui' },
+          { id: 204, name: 'Pu C. Lalsangliana', gender: 'Mipa', age: 74, kohhran: 'Presbyterian', houseNo: 'C-111', bial: 'Bial 2-na', deathDate: '2025-11-12', deathTime: '08:10 A.M.', ruangChhuak: 'Aw', remark: 'Champhai-ah ruang chhuak' }
+        ],
+        chhiatniYears: ['2024', '2025', '2026'],
+        chhiatniFunds: [
+          { id: 301, year: '2026', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 500, tulDang: 'Receipt #01 (15/01/2026)' },
+          { id: 302, year: '2026', hming: 'Pu K. Lalthlamuana', houseNo: 'C-108', bial: 'Bial 2-na', amount: 500, tulDang: 'Receipt #02 (18/01/2026)' },
+          { id: 303, year: '2026', hming: 'Nl. Lalrinfeli', houseNo: 'C-115', bial: 'Bial 3-na', amount: 300, tulDang: 'Receipt #03 (02/02/2026)' },
+          { id: 304, year: '2026', hming: 'Pu H. Lalthanzuala', houseNo: 'C-122', bial: 'Bial 4-na', amount: 500, tulDang: 'Receipt #04 (10/02/2026)' },
+          { id: 305, year: '2026', hming: 'Pi Lalnunmawii', houseNo: 'C-129', bial: 'Bial 4-na', amount: 400, tulDang: 'Receipt #05' },
+          { id: 306, year: '2025', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 500, tulDang: 'Kum 2025 Fund' },
+          { id: 307, year: '2025', hming: 'Pu K. Lalthlamuana', houseNo: 'C-108', bial: 'Bial 2-na', amount: 500, tulDang: 'Kum 2025 Fund' },
+          { id: 308, year: '2024', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 400, tulDang: 'Kum 2024 Fund' }
+        ],
+        leaders: [
+          { id: 401, nihna: 'Leader', hming: 'Pu Lalhmangaiha', phone: '98623-41201', bial: 'Bial 1-na' },
+          { id: 402, nihna: 'Asst. Leader', hming: 'Pu K. Lalthlamuana', phone: '94361-55091', bial: 'Bial 2-na' },
+          { id: 403, nihna: 'Secretary', hming: 'Pu H. Lalthanzuala', phone: '98625-77410', bial: 'Bial 4-na' },
+          { id: 404, nihna: 'Asst. Secretary', hming: 'Tv. Vanlalruata', phone: '87309-11204', bial: 'Bial 1-na' },
+          { id: 405, nihna: 'Treasurer', hming: 'Pi Zothanpuii', phone: '98623-41202', bial: 'Bial 1-na' },
+          { id: 406, nihna: 'Fin. Secretary', hming: 'Nl. Lalrinfeli', phone: '89741-66209', bial: 'Bial 3-na' }
+        ],
+        pastLeaders: [
+          { id: 501, year: '2025', leader: 'Pu Lalhmangaiha', asstLeader: 'Pu R. Lalsangliana', secretary: 'Pu H. Lalthanzuala', asstSecretary: 'Tv. Vanlalruata', treasurer: 'Pi Zothanpuii', finSecretary: 'Nl. Lalrinfeli' },
+          { id: 502, year: '2024', leader: 'Pu R. Lalsangliana', asstLeader: 'Pu K. Lalthlamuana', secretary: 'Tv. Vanlalruata', asstSecretary: 'Nl. Lalrinfeli', treasurer: 'Pi Lalnunmawii', finSecretary: 'Pu H. Lalthanzuala' },
+          { id: 503, year: '2023', leader: 'Pu K. Lalthlamuana', asstLeader: 'Pu Lalhmangaiha', secretary: 'Tv. Vanlalruata', asstSecretary: 'Pu H. Lalthanzuala', treasurer: 'Pi Lalnunmawii', finSecretary: 'Pi Zothanpuii' }
+        ],
+        activities: [
+          { id: 601, date: '15/06/2026', title: 'Y.M.A. Day Faina Hnatlang', status: 'Lo Neih Tawh', desc: 'Chawngbawla Section chhung kawngpui leh thlanmual kawng tihfai.' },
+          { id: 602, date: '18/10/2026', title: 'Thisen Pek (Blood Donation)', status: 'Lo Neih Tawh', desc: 'Civil Hospital Aizawl tan thisen unit 34 pek a ni.' },
+          { id: 603, date: '20/12/2026', title: 'Krismas Hnatlang & Decoration', status: 'Neih Leh Tur', desc: 'Section chhung kawn chei leh faina hnatlang.' }
+        ],
+        sports: [
+          { id: 701, year: '2026', event: 'Dinthar Branch Inter-Section Futsal', achievement: 'Champion', remark: 'Final-ah 3-1 in hnehna chan a ni' },
+          { id: 702, year: '2026', event: 'Branch Volleyball Tournament (Hmeichhia)', achievement: 'Runners-up', remark: 'Chawngbawla Section Team' },
+          { id: 703, year: '2025', event: 'Y.M.A. Day Tug-of-War', achievement: '1st Prize', remark: 'Mipa team' }
+        ],
+        assets: [
+          { id: 801, name: 'Plastic Thutthleng', qty: 150, rate: 5, contact: 'Property Secy. (98625-77410)' },
+          { id: 802, name: 'Silpauline (Lian)', qty: 4, rate: 200, contact: 'Property Secy. (98625-77410)' },
+          { id: 803, name: 'Dekchi (Lian)', qty: 3, rate: 150, contact: 'Property Secy. (98625-77410)' },
+          { id: 804, name: 'Sound System & Mike', qty: 1, rate: 1000, contact: 'Asst. Secy. (87309-11204)' }
+        ],
+        finance: [
+          { id: 901, date: '10/01/2026', particulars: 'Opening Balance (Kum 2025 aṭanga chhawm)', income: 28500, expense: 0, remark: 'Bank & Cash' },
+          { id: 902, date: '22/03/2026', particulars: 'Bungraw Hawhman Lut', income: 4200, expense: 0, remark: 'Thutthleng & Silpauline' },
+          { id: 903, date: '15/06/2026', particulars: 'Y.M.A. Day Hnatlang Thingpui & Chhang', income: 0, expense: 3100, remark: 'Voucher #04' },
+          { id: 904, date: '12/09/2026', particulars: 'Inter-Section Futsal Jersey & Entry Fee', income: 0, expense: 5500, remark: 'Voucher #09' }
+        ],
+        rules:
+          'Bung 1: Hming leh Huam Chin\n' +
+          'He pawl hming chu "Dinthar Branch Y.M.A., Chawngbawla Section" a ni a, Dinthar Veng, Aizawl (PIN: 796001) chhunga Chawngbawla Section ramri chhung a huam ang.\n\n' +
+          'Bung 2: Thupui leh Thiltum\n' +
+          '1. Kristian nun dan ṭha ngaihsan.\n' +
+          '2. Hun awl hman ṭhat.\n' +
+          '3. Tanpui ngaite tanpui.\n\n' +
+          'Bung 3: Member Nih Dan leh Category\n' +
+          'Chawngbawla Section chhunga cheng kum 15 chin chunglam Y.M.A. dan pawmte chu member an ni thei a; Patron Member, Life Member, leh Annual Member category-a chhinchhiah an ni.\n\n' +
+          'Bung 4: Hruaitute leh Mawhphurhna\n' +
+          'Section hruaitute (Leader, Asst. Leader, Secretary, Asst. Secretary, Treasurer, Fin. Secretary) chu kum khat atan Section General Meeting-ah thlan ṭhin an ni.\n\n' +
+          'Bung 5: Chhiatni Fund & Ruang Chhuak Kalphung\n' +
+          'Section chhunga chhungtin ten kum tina rel zat Chhiatni Fund an thawh ṭhin ang a, chhiat tawk (mitthi nei) chhungte tan Section bungrua zawng zawng a thlawnin hman tir vek tur a ni.\n\n' +
+          'Bung 6: Sum leh Bungraw Enkawl Dan\n' +
+          'Section sum leh bungruate chu Treasurer, Fin. Secretary leh Property Secretary ten fel takin an vawng ang a, kumtawp General Meeting-ah audit report an pe tur a ni.',
+        albums: [
+          { id: 1001, title: 'Y.M.A. Day Hnatlang 2026', url: 'https://photos.google.com', desc: 'Chawngbawla Section hnatlang thlalakte' },
+          { id: 1002, title: 'Inter-Section Futsal Champion', url: 'https://drive.google.com', desc: 'Infiamna leh lawmman lak thlalak' }
+        ],
+        photos: [
+          { id: 1101, title: 'Chawngbawla Section Hnatlang', category: 'Hnatlang', date: '15/06/2026', url: 'https://placehold.co/600x400/991b1b/fde68a?text=Chawngbawla+Section+Hnatlang' },
+          { id: 1102, title: 'Futsal Champion Team 2026', category: 'Infiamna', date: '12/09/2026', url: 'https://placehold.co/600x400/0f172a/fbbf24?text=Futsal+Champion+2026' },
+          { id: 1103, title: 'Section Hruaitute 2026', category: 'Hruaitute', date: '01/02/2026', url: 'https://placehold.co/600x400/14532d/fde68a?text=Section+Hruaitute+2026' }
+        ]
+      };
+
+      var state = loadDraft();
+
+      function normalizeData(obj) {
+        var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        if (obj && typeof obj === 'object') {
+          base = Object.assign(base, obj);
+        }
+        base.theme = Object.assign({
+          headerColor: '#991b1b',
+          btnColor: '#991b1b',
+          syncBtnWithHeader: false,
+          bgColor: '#f1f5f9',
+          bgImage: '',
+          overlayOpacity: 82
+        }, base.theme || {});
+        if (!base.adminPin) base.adminPin = '2026';
+        return base;
+      }
+
+      function loadDraft() {
+        try {
+          var raw = localStorage.getItem(DRAFT_KEY);
+          if (raw) return normalizeData(JSON.parse(raw));
+        } catch (e) {}
+        return normalizeData(null);
+      }
+
+      function saveLocalDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+        } catch (e) {}
+        setSyncBadge('draft', 'Local Draft (Unpublished)');
+      }
+
+      function getActiveScriptUrl() {
+        try {
+          var saved = localStorage.getItem(SCRIPT_URL_KEY);
+          if (saved && saved.startsWith('http')) return saved;
+        } catch (e) {}
+        if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) return GOOGLE_SCRIPT_URL;
+        return '';
+      }
+
+      function setSyncBadge(mode, text) {
+        var b = document.getElementById('syncStatusBadge');
+        var l = document.getElementById('syncStatusLabel');
+        b.classList.remove('live', 'syncing', 'draft');
+        b.classList.add(mode);
+        l.textContent = text;
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatINR(n) {
+        return '₹' + (Number(n) || 0).toLocaleString('en-IN');
+      }
+
+      function formatDateDDMMYYYY(iso) {
+        if (!iso) return '-';
+        var p = String(iso).split('-');
+        return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+      }
+
+      function calcAge(dobStr) {
+        if (!dobStr) return 0;
+        var d = new Date(dobStr);
+        if (isNaN(d.getTime())) return 0;
+        var now = new Date();
+        var age = now.getFullYear() - d.getFullYear();
+        var m = now.getMonth() - d.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+        return age < 0 ? 0 : age;
+      }
+
+      /* GOOGLE SHEETS LIVE SYNC (GET & POST) */
+      function loadFromGoogleSheets(silent) {
+        var url = getActiveScriptUrl();
+        if (!url) {
+          if (!silent) showToast('Google Apps Script URL chhu lut hmasa rawh.');
+          return;
+        }
+        setSyncBadge('syncing', 'Syncing...');
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        fetch(url + sep + 'action=get&t=' + Date.now(), { method: 'GET', cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (json) {
+            var payload = (json && json.data && typeof json.data === 'object') ? json.data : json;
+            if (payload && typeof payload === 'object' && (payload.residents || payload.leaders || payload.notices)) {
+              var currentPin = state.adminPin || '2026';
+              state = normalizeData(payload);
+              if (!payload.adminPin) state.adminPin = currentPin;
+              localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+              renderAll();
+              setSyncBadge('live', 'Live Synced');
+              document.getElementById('lastSyncTime').textContent = 'Last sync: ' + new Date().toLocaleTimeString();
+              if (!silent) showToast('Google Sheets aṭangin data lak fel a ni!');
+            } else {
+              setSyncBadge('draft', 'Connected (Empty Sheet)');
+              if (!silent) showToast('Google Sheets a ruak — Save & Publish hmetin data thawn lut rawh.');
+            }
+          })
+          .catch(function () {
+            setSyncBadge('draft', 'Connection Error');
+            if (!silent) showToast('Google Sheets thlunzawm theih loh — URL dik leh deployment permission enchiang rawh.');
+          });
+      }
+
+      function publishLiveToGoogleSheets() {
+        var url = getActiveScriptUrl();
+        if (!url) {
+          showToast('Google Apps Script URL chhu lutin Save URL hmet hmasa rawh!');
+          document.getElementById('scriptUrlInput').focus();
+          return;
+        }
+        setSyncBadge('syncing', 'Publishing Live...');
+        // Prepare public-safe payload (without adminPin) while keeping local draft PIN intact
+        var publicPayload = JSON.parse(JSON.stringify(state));
+        delete publicPayload.adminPin;
+
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveAll', payload: publicPayload })
+        })
+          .then(function () {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+            setSyncBadge('live', 'Live Synced');
+            document.getElementById('lastSyncTime').textContent = 'Published: ' + new Date().toLocaleTimeString();
+            showToast('Google Sheets-ah thawn fel a ni! Public website a in-update nghal ang.');
+          })
+          .catch(function () {
+            setSyncBadge('draft', 'Publish Failed');
+            showToast('Thawn chhuah a hlawhchham — Internet connection enchiang rawh.');
+          });
+      }
+
+      /* LOGIN & AUTHENTICATION */
+      function enterAdminApp() {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'flex';
+        document.getElementById('scriptUrlInput').value = getActiveScriptUrl();
+        populateClockDropdowns();
+        renderAll();
+        if (getActiveScriptUrl()) {
+          loadFromGoogleSheets(true);
+        }
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var entered = document.getElementById('adminPinInput').value.trim();
+        var validPin = String(state.adminPin || '2026');
+        if (entered === validPin) {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          document.getElementById('loginError').style.display = 'none';
+          document.getElementById('adminPinInput').value = '';
+          enterAdminApp();
+        } else {
+          document.getElementById('loginError').style.display = 'block';
+        }
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', function () {
+        sessionStorage.removeItem(SESSION_KEY);
+        document.getElementById('adminApp').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+      });
+
+      document.getElementById('btnSaveScriptUrl').addEventListener('click', function () {
+        var val = document.getElementById('scriptUrlInput').value.trim();
+        if (!val.startsWith('http')) {
+          showToast('Google Apps Script URL dik (https://script.google.com/...) chhu lut rawh.');
+          return;
+        }
+        localStorage.setItem(SCRIPT_URL_KEY, val);
+        showToast('Google Sheets URL save a ni!');
+        loadFromGoogleSheets(false);
+      });
+
+      document.getElementById('btnPublishLive').addEventListener('click', publishLiveToGoogleSheets);
+      document.getElementById('btnLoadFromSheets').addEventListener('click', function () { loadFromGoogleSheets(false); });
+
+      /* NAVIGATION TABS */
+      document.getElementById('adminNav').addEventListener('click', function (e) {
+        var btn = e.target.closest('.nav-tab');
+        if (!btn) return;
+        var target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.nav-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === target); });
+      });
+
+      /* RENDER ALL SECTIONS */
+      function applyAdminTheme() {
+        var t = state.theme;
+        document.documentElement.style.setProperty('--header-bg', t.headerColor || '#991b1b');
+        document.documentElement.style.setProperty('--btn-bg', t.btnColor || '#991b1b');
+        document.documentElement.style.setProperty('--accent', t.btnColor || '#991b1b');
+        document.body.style.backgroundColor = t.bgColor || '#f1f5f9';
+
+        var logoEl = document.getElementById('adminHeaderLogo');
+        if (state.logoUrl) {
+          logoEl.innerHTML = '<img src="' + esc(state.logoUrl) + '" alt="Logo" />';
+        } else {
+          logoEl.innerHTML =
+            '<svg viewBox="0 0 100 100" width="50" height="50">' +
+              '<circle cx="50" cy="50" r="46" fill="' + esc(t.headerColor || '#991b1b') + '" stroke="#f59e0b" stroke-width="4"/>' +
+              '<text x="50" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="sans-serif">YMA</text>' +
+            '</svg>';
+        }
+      }
+
+      function renderNotices() {
+        var living = (state.residents || []).filter(function (r) { return !r.isDeceased; });
+        var yma = living.filter(function (r) { return r.ymaMember === 'Aw'; });
+        var chhiatniTotal = (state.chhiatniFunds || []).reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+
+        document.getElementById('adminQuickStats').innerHTML =
+          '<div class="stat-box"><div class="stat-label">Mihring Total</div><div class="stat-value">' + living.length + '</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Y.M.A. Members</div><div class="stat-value">' + yma.length + '</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Mitthi Recorded</div><div class="stat-value">' + (state.mitthi || []).length + '</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Chhiatni Fund</div><div class="stat-value">' + formatINR(chhiatniTotal) + '</div></div>';
+
+        document.getElementById('adminNoticesBody').innerHTML = (state.notices || []).map(function (n) {
+          return '<tr>' +
+            '<td><strong>' + esc(n.date) + '</strong></td>' +
+            '<td><strong>' + esc(n.title) + '</strong></td>' +
+            '<td>' + esc(n.text) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-notice="' + n.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-notice="' + n.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderResidents() {
+        var living = (state.residents || []).filter(function (r) { return !r.isDeceased; });
+        var male = living.filter(function (r) { return r.gender === 'Mipa'; }).length;
+        var female = living.filter(function (r) { return r.gender === 'Hmeichhia'; }).length;
+        var yma = living.filter(function (r) { return r.ymaMember === 'Aw'; });
+        var elderly = living.filter(function (r) { return calcAge(r.dob) >= 70; }).length;
+        var children = living.filter(function (r) { return calcAge(r.dob) < 18; }).length;
+
+        document.getElementById('adminResStatsGrid').innerHTML =
+          '<div class="stat-box"><div class="stat-label">Mihring Total</div><div class="stat-value">' + living.length + '</div><div class="stat-sub">Mipa: ' + male + ' • Hmeichhia: ' + female + '</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Y.M.A. Member</div><div class="stat-value">' + yma.length + '</div><div class="stat-sub">Mipa: ' + yma.filter(function (r) { return r.gender === 'Mipa'; }).length + ' • Hmeichhia: ' + yma.filter(function (r) { return r.gender === 'Hmeichhia'; }).length + '</div></div>' +
+          '<div class="stat-box blue"><div class="stat-label">Puitling (18+)</div><div class="stat-value">' + (living.length - children) + '</div><div class="stat-sub">Naupang (<18): ' + children + '</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Kum Upa (70+)</div><div class="stat-value">' + elderly + '</div><div class="stat-sub">Kum 70 chunglam</div></div>';
+
+        var q = document.getElementById('adminResSearch').value.toLowerCase().trim();
+        var list = living.filter(function (r) {
+          if (!q) return true;
+          return (r.hming + ' ' + r.houseNo + ' ' + r.bial + ' ' + r.phone + ' ' + r.kohhran).toLowerCase().indexOf(q) !== -1;
+        });
+
+        document.getElementById('adminResBody').innerHTML = list.map(function (r, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(r.hming) + '</strong></td>' +
+            '<td>' + esc(r.gender) + '</td>' +
+            '<td>' + esc(formatDateDDMMYYYY(r.dob)) + ' (' + calcAge(r.dob) + ')</td>' +
+            '<td>' + esc(r.kohhran) + '</td>' +
+            '<td><strong>' + esc(r.houseNo) + '</strong> • ' + esc(r.bial) + '</td>' +
+            '<td>' + esc(r.phone) + '</td>' +
+            '<td>' + esc(r.aadhaar || '-') + '</td>' +
+            '<td>' + (r.ymaMember === 'Aw' ? '<span class="badge badge-green">' + esc(r.memberCategory) + '</span>' : '<span class="badge badge-gray">Aih</span>') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-res="' + r.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-res="' + r.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMitthi() {
+        var all = state.mitthi || [];
+        var m2026 = all.filter(function (m) { return String(m.deathDate || '').startsWith('2026'); });
+        var ruang2026 = m2026.filter(function (m) { return m.ruangChhuak === 'Aw'; }).length;
+
+        document.getElementById('adminMitthiStats').innerHTML =
+          '<div class="stat-box"><div class="stat-label">Kum 2026 Mitthi</div><div class="stat-value">' + m2026.length + '</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Ruang Chhuak (2026)</div><div class="stat-value">' + ruang2026 + '</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Total Recorded</div><div class="stat-value">' + all.length + '</div></div>';
+
+        document.getElementById('adminMitthiBody').innerHTML = all.map(function (m, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(m.name) + '</strong></td>' +
+            '<td>' + esc(m.gender) + ' (' + esc(m.age) + ')</td>' +
+            '<td>' + esc(m.kohhran) + '</td>' +
+            '<td>' + esc(m.houseNo) + ' • ' + esc(m.bial) + '</td>' +
+            '<td><strong>' + esc(formatDateDDMMYYYY(m.deathDate)) + '</strong><br/><span class="badge badge-blue">' + esc(m.deathTime) + '</span></td>' +
+            '<td>' + (m.ruangChhuak === 'Aw' ? '<span class="badge badge-danger">Aw</span> ' : '<span class="badge badge-gray">Aih</span> ') + esc(m.remark) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-mitthi="' + m.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-mitthi="' + m.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderChhiatni() {
+        var years = (state.chhiatniYears || ['2024', '2025', '2026']).slice().sort().reverse();
+        document.getElementById('chhiatniYearOptions').innerHTML = years.map(function (y) {
+          return '<option value="' + esc(y) + '"></option>';
+        }).join('');
+
+        var filterSel = document.getElementById('adminChhiatniFilterYear');
+        var prevYr = filterSel.value || years[0] || '2026';
+        filterSel.innerHTML = years.map(function (y) {
+          return '<option value="' + esc(y) + '"' + (y === prevYr ? ' selected' : '') + '>Kum ' + esc(y) + '</option>';
+        }).join('');
+        var activeYr = filterSel.value;
+
+        document.getElementById('adminChhiatniYearSummary').innerHTML = years.map(function (y) {
+          var items = (state.chhiatniFunds || []).filter(function (c) { return String(c.year) === String(y); });
+          var sum = items.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+          return '<div class="stat-box gold"><div class="stat-label">Kum ' + esc(y) + ' Fund</div><div class="stat-value">' + formatINR(sum) + '</div><div class="stat-sub">' + items.length + ' thawhtu</div></div>';
+        }).join('');
+
+        var yrItems = (state.chhiatniFunds || []).filter(function (c) { return String(c.year) === String(activeYr); });
+        var yrSum = yrItems.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+        document.getElementById('adminChhiatniTableTitle').textContent = 'Chhiatni Fund Record (Kum ' + activeYr + ')';
+        document.getElementById('adminChhiatniSumBadge').textContent = 'Sum Hmuh Belhkhawm: ' + formatINR(yrSum);
+
+        document.getElementById('adminChhiatniBody').innerHTML = yrItems.map(function (c, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + esc(c.year) + '</td>' +
+            '<td><strong>' + esc(c.hming) + '</strong></td>' +
+            '<td>' + esc(c.houseNo) + '</td>' +
+            '<td>' + esc(c.bial) + '</td>' +
+            '<td><strong style="color:var(--success);">' + formatINR(c.amount) + '</strong></td>' +
+            '<td>' + esc(c.tulDang) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-chhiatni="' + c.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-chhiatni="' + c.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderLeaders() {
+        document.getElementById('adminLeadersBody').innerHTML = (state.leaders || []).map(function (l) {
+          return '<tr>' +
+            '<td><span class="badge badge-gold">' + esc(l.nihna) + '</span></td>' +
+            '<td><strong>' + esc(l.hming) + '</strong></td>' +
+            '<td>' + esc(l.phone) + '</td>' +
+            '<td>' + esc(l.bial) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-leader="' + l.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-leader="' + l.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('adminPastLeadersBody').innerHTML = (state.pastLeaders || []).map(function (p) {
+          return '<tr>' +
+            '<td><strong>' + esc(p.year) + '</strong></td>' +
+            '<td>' + esc(p.leader) + '</td>' +
+            '<td>' + esc(p.asstLeader) + '</td>' +
+            '<td>' + esc(p.secretary) + '</td>' +
+            '<td>' + esc(p.asstSecretary || '-') + '</td>' +
+            '<td>' + esc(p.treasurer) + '</td>' +
+            '<td>' + esc(p.finSecretary || '-') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-past="' + p.id + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-past="' + p.id + '">Paih</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderActivitiesAndSports() {
+        document.getElementById('adminActivitiesBody').innerHTML = (state.activities || []).map(function (a) {
+          return '<tr>' +
+            '<td>' + esc(a.date) + '</td>' +
+            '<td><strong>' + esc(a.title) + '</strong></td>' +
+            '<td>' + esc(a.status) + '</td>' +
+            '<td>' + esc(a.desc) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-act="' + a.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('adminSportsBody').innerHTML = (state.sports || []).map(function (s) {
+          return '<tr>' +
+            '<td>' + esc(s.year) + '</td>' +
+            '<td><strong>' + esc(s.event) + '</strong></td>' +
+            '<td>' + esc(s.achievement) + '</td>' +
+            '<td>' + esc(s.remark) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-sport="' + s.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAssetsAndFinance() {
+        document.getElementById('adminAssetsBody').innerHTML = (state.assets || []).map(function (a) {
+          return '<tr>' +
+            '<td><strong>' + esc(a.name) + '</strong></td>' +
+            '<td>' + esc(a.qty) + '</td>' +
+            '<td>' + formatINR(a.rate) + '</td>' +
+            '<td>' + esc(a.contact) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-asset="' + a.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('adminFinanceBody').innerHTML = (state.finance || []).map(function (f) {
+          return '<tr>' +
+            '<td>' + esc(f.date) + '</td>' +
+            '<td><strong>' + esc(f.particulars) + '</strong></td>' +
+            '<td style="color:var(--success);">' + formatINR(f.income) + '</td>' +
+            '<td style="color:var(--danger);">' + formatINR(f.expense) + '</td>' +
+            '<td>' + esc(f.remark) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-fin="' + f.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderRulesAndGallery() {
+        document.getElementById('adminRulesText').value = state.rules || '';
+
+        document.getElementById('adminAlbumsBody').innerHTML = (state.albums || []).map(function (a) {
+          return '<tr>' +
+            '<td><strong>' + esc(a.title) + '</strong></td>' +
+            '<td>' + esc(a.url) + '</td>' +
+            '<td>' + esc(a.desc) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-album="' + a.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('adminPhotosBody').innerHTML = (state.photos || []).map(function (p) {
+          return '<tr>' +
+            '<td><strong>' + esc(p.title) + '</strong></td>' +
+            '<td>' + esc(p.category) + '</td>' +
+            '<td>' + esc(p.date) + '</td>' +
+            '<td>' + esc(p.url) + '</td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-photo="' + p.id + '">Paih</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function populateSettingsInputs() {
+        document.getElementById('setHeaderColor').value = state.theme.headerColor || '#991b1b';
+        document.getElementById('setBtnColor').value = state.theme.btnColor || '#991b1b';
+        document.getElementById('setBgColor').value = state.theme.bgColor || '#f1f5f9';
+        document.getElementById('setBgImage').value = state.theme.bgImage || '';
+        document.getElementById('setLogoUrl').value = state.logoUrl || '';
+        document.getElementById('setMotto').value = state.motto || '';
+        document.getElementById('setFooterTitle').value = state.footer.title || '';
+        document.getElementById('setFooterSub').value = state.footer.sub || '';
+        document.getElementById('setFooterContact').value = state.footer.contact || '';
+      }
+
+      function renderAll() {
+        applyAdminTheme();
+        renderNotices();
+        renderResidents();
+        renderMitthi();
+        renderChhiatni();
+        renderLeaders();
+        renderActivitiesAndSports();
+        renderAssetsAndFinance();
+        renderRulesAndGallery();
+        populateSettingsInputs();
+      }
+
+      /* CLOCK DROPDOWNS FOR MITTHI THIH HUN */
+      function populateClockDropdowns() {
+        var hSel = document.getElementById('mitthiHour');
+        var mSel = document.getElementById('mitthiMin');
+        if (hSel.options.length > 0) return;
+        for (var h = 1; h <= 12; h++) {
+          var hs = h < 10 ? '0' + h : '' + h;
+          hSel.innerHTML += '<option value="' + hs + '">' + hs + '</option>';
+        }
+        for (var m = 0; m < 60; m++) {
+          var ms = m < 10 ? '0' + m : '' + m;
+          mSel.innerHTML += '<option value="' + ms + '">' + ms + '</option>';
+        }
+      }
+
+      /* RESIDENT DOB LIVE AGE PREVIEW */
+      document.getElementById('resDob').addEventListener('change', function () {
+        document.getElementById('resAgePreview').value = calcAge(this.value) + ' kum';
+      });
+
+      /* AUTOCOMPLETE LINKING SECTION PROFILE -> MITTHI & CHHIATNI FUND */
+      function setupResidentAutocomplete(inputId, listId, onSelect) {
+        var input = document.getElementById(inputId);
+        var listBox = document.getElementById(listId);
+
+        input.addEventListener('input', function () {
+          var q = input.value.toLowerCase().trim();
+          if (!q) {
+            listBox.classList.remove('open');
+            return;
+          }
+          var matches = (state.residents || []).filter(function (r) {
+            return (r.hming || '').toLowerCase().indexOf(q) !== -1;
+          }).slice(0, 8);
+
+          if (matches.length === 0) {
+            listBox.classList.remove('open');
+            return;
+          }
+          listBox.innerHTML = matches.map(function (r) {
+            return '<div class="ac-item" data-pick-id="' + r.id + '">' +
+              '<strong>' + esc(r.hming) + '</strong> (' + esc(r.gender) + ', ' + calcAge(r.dob) + ' kum)<br/>' +
+              '<span style="color:#475569; font-size:0.76rem;">' + esc(r.kohhran) + ' • House: ' + esc(r.houseNo) + ' • ' + esc(r.bial) + '</span>' +
+            '</div>';
+          }).join('');
+          listBox.classList.add('open');
+        });
+
+        listBox.addEventListener('click', function (e) {
+          var item = e.target.closest('[data-pick-id]');
+          if (!item) return;
+          var id = Number(item.getAttribute('data-pick-id'));
+          var res = (state.residents || []).find(function (r) { return r.id === id; });
+          if (res) onSelect(res);
+          listBox.classList.remove('open');
+        });
+
+        document.addEventListener('click', function (e) {
+          if (e.target !== input && !listBox.contains(e.target)) {
+            listBox.classList.remove('open');
+          }
+        });
+      }
+
+      setupResidentAutocomplete('mitthiName', 'mitthiAcList', function (r) {
+        document.getElementById('mitthiName').value = r.hming;
+        document.getElementById('mitthiGender').value = r.gender || 'Mipa';
+        document.getElementById('mitthiAge').value = calcAge(r.dob);
+        document.getElementById('mitthiKohhran').value = r.kohhran || '';
+        document.getElementById('mitthiHouse').value = r.houseNo || '';
+        document.getElementById('mitthiBial').value = r.bial || '';
+      });
+
+      setupResidentAutocomplete('chhiatniHming', 'chhiatniAcList', function (r) {
+        document.getElementById('chhiatniHming').value = r.hming;
+        document.getElementById('chhiatniHouse').value = r.houseNo || '';
+        document.getElementById('chhiatniBial').value = r.bial || '';
+      });
+
+      /* FORM SUBMIT HANDLERS */
+      // 1. Notices
+      document.getElementById('noticeForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('noticeEditId').value;
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          date: document.getElementById('noticeDate').value.trim(),
+          title: document.getElementById('noticeTitle').value.trim(),
+          text: document.getElementById('noticeText').value.trim()
+        };
+        if (editId) {
+          state.notices = state.notices.map(function (n) { return n.id === item.id ? item : n; });
+        } else {
+          state.notices.unshift(item);
+        }
+        this.reset();
+        document.getElementById('noticeEditId').value = '';
+        document.getElementById('btnCancelNotice').style.display = 'none';
+        saveLocalDraft();
+        renderNotices();
+        showToast('Thupuan save a ni.');
+      });
+
+      document.getElementById('btnCancelNotice').addEventListener('click', function () {
+        document.getElementById('noticeForm').reset();
+        document.getElementById('noticeEditId').value = '';
+        this.style.display = 'none';
+      });
+
+      // 2. Residents
+      document.getElementById('residentForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('resEditId').value;
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          hming: document.getElementById('resHming').value.trim(),
+          gender: document.getElementById('resGender').value,
+          dob: document.getElementById('resDob').value,
+          kohhran: document.getElementById('resKohhran').value.trim(),
+          paHming: document.getElementById('resPa').value.trim() || '-',
+          nuHming: document.getElementById('resNu').value.trim() || '-',
+          houseNo: document.getElementById('resHouse').value.trim(),
+          bial: document.getElementById('resBial').value.trim(),
+          phone: document.getElementById('resPhone').value.trim() || '-',
+          aadhaar: document.getElementById('resAadhaar').value.trim(),
+          epic: document.getElementById('resEpic').value.trim() || '-',
+          ymaMember: document.getElementById('resYma').value,
+          memberCategory: document.getElementById('resYma').value === 'Aw' ? document.getElementById('resCategory').value : '-',
+          isDeceased: false
+        };
+        if (editId) {
+          state.residents = state.residents.map(function (r) { return r.id === item.id ? item : r; });
+        } else {
+          state.residents.push(item);
+        }
+        this.reset();
+        document.getElementById('resEditId').value = '';
+        document.getElementById('resAgePreview').value = '0 kum';
+        document.getElementById('btnCancelRes').style.display = 'none';
+        saveLocalDraft();
+        renderResidents();
+        renderNotices();
+        showToast('Mihring record save a ni.');
+      });
+
+      document.getElementById('btnCancelRes').addEventListener('click', function () {
+        document.getElementById('residentForm').reset();
+        document.getElementById('resEditId').value = '';
+        document.getElementById('resAgePreview').value = '0 kum';
+        this.style.display = 'none';
+      });
+
+      document.getElementById('adminResSearch').addEventListener('input', renderResidents);
+
+      // 3. Mitthi
+      document.getElementById('mitthiForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('mitthiEditId').value;
+        var timeStr = document.getElementById('mitthiHour').value + ':' + document.getElementById('mitthiMin').value + ' ' + document.getElementById('mitthiAmPm').value;
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          name: document.getElementById('mitthiName').value.trim(),
+          gender: document.getElementById('mitthiGender').value,
+          age: Number(document.getElementById('mitthiAge').value) || 0,
+          kohhran: document.getElementById('mitthiKohhran').value.trim(),
+          houseNo: document.getElementById('mitthiHouse').value.trim(),
+          bial: document.getElementById('mitthiBial').value.trim(),
+          deathDate: document.getElementById('mitthiDate').value,
+          deathTime: timeStr,
+          ruangChhuak: document.getElementById('mitthiRuang').value,
+          remark: document.getElementById('mitthiRemark').value.trim()
+        };
+        if (editId) {
+          state.mitthi = state.mitthi.map(function (m) { return m.id === item.id ? item : m; });
+        } else {
+          state.mitthi.unshift(item);
+        }
+        // Automatically mark matching resident as deceased
+        state.residents.forEach(function (r) {
+          if (r.hming && r.hming.trim().toLowerCase() === item.name.toLowerCase()) {
+            r.isDeceased = true;
+          }
+        });
+        this.reset();
+        document.getElementById('mitthiEditId').value = '';
+        document.getElementById('btnCancelMitthi').style.display = 'none';
+        saveLocalDraft();
+        renderMitthi();
+        renderResidents();
+        renderNotices();
+        showToast('Mitthi chhinchhiahna save a ni.');
+      });
+
+      document.getElementById('btnCancelMitthi').addEventListener('click', function () {
+        document.getElementById('mitthiForm').reset();
+        document.getElementById('mitthiEditId').value = '';
+        this.style.display = 'none';
+      });
+
+      // 4. Chhiatni Fund
+      document.getElementById('chhiatniForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('chhiatniEditId').value;
+        var yr = document.getElementById('chhiatniYear').value.trim();
+        if (state.chhiatniYears.indexOf(yr) === -1) state.chhiatniYears.push(yr);
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          year: yr,
+          hming: document.getElementById('chhiatniHming').value.trim(),
+          houseNo: document.getElementById('chhiatniHouse').value.trim(),
+          bial: document.getElementById('chhiatniBial').value.trim(),
+          amount: Number(document.getElementById('chhiatniAmount').value) || 0,
+          tulDang: document.getElementById('chhiatniTulDang').value.trim() || '-'
+        };
+        if (editId) {
+          state.chhiatniFunds = state.chhiatniFunds.map(function (c) { return c.id === item.id ? item : c; });
+        } else {
+          state.chhiatniFunds.push(item);
+        }
+        this.reset();
+        document.getElementById('chhiatniYear').value = yr;
+        document.getElementById('chhiatniAmount').value = '500';
+        document.getElementById('chhiatniEditId').value = '';
+        document.getElementById('btnCancelChhiatni').style.display = 'none';
+        document.getElementById('adminChhiatniFilterYear').value = yr;
+        saveLocalDraft();
+        renderChhiatni();
+        renderNotices();
+        showToast('Chhiatni Fund save a ni.');
+      });
+
+      document.getElementById('btnCancelChhiatni').addEventListener('click', function () {
+        document.getElementById('chhiatniForm').reset();
+        document.getElementById('chhiatniEditId').value = '';
+        this.style.display = 'none';
+      });
+
+      document.getElementById('adminChhiatniFilterYear').addEventListener('change', renderChhiatni);
+
+      // 5. Leaders
+      document.getElementById('leaderForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('leaderEditId').value;
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          nihna: document.getElementById('leaderNihna').value,
+          hming: document.getElementById('leaderHming').value.trim(),
+          phone: document.getElementById('leaderPhone').value.trim(),
+          bial: document.getElementById('leaderBial').value.trim() || '-'
+        };
+        if (editId) {
+          state.leaders = state.leaders.map(function (l) { return l.id === item.id ? item : l; });
+        } else {
+          state.leaders.push(item);
+        }
+        this.reset();
+        document.getElementById('leaderEditId').value = '';
+        document.getElementById('btnCancelLeader').style.display = 'none';
+        saveLocalDraft();
+        renderLeaders();
+        showToast('Hruaitu save a ni.');
+      });
+
+      document.getElementById('btnCancelLeader').addEventListener('click', function () {
+        document.getElementById('leaderForm').reset();
+        document.getElementById('leaderEditId').value = '';
+        this.style.display = 'none';
+      });
+
+      document.getElementById('pastLeaderForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('pastLeaderEditId').value;
+        var item = {
+          id: editId ? Number(editId) : Date.now(),
+          year: document.getElementById('plYear').value.trim(),
+          leader: document.getElementById('plLeader').value.trim(),
+          asstLeader: document.getElementById('plAsstLeader').value.trim(),
+          secretary: document.getElementById('plSecretary').value.trim(),
+          asstSecretary: document.getElementById('plAsstSecretary').value.trim() || '-',
+          treasurer: document.getElementById('plTreasurer').value.trim(),
+          finSecretary: document.getElementById('plFinSecretary').value.trim()
+        };
+        if (editId) {
+          state.pastLeaders = state.pastLeaders.map(function (p) { return p.id === item.id ? item : p; });
+        } else {
+          state.pastLeaders.unshift(item);
+        }
+        this.reset();
+        document.getElementById('pastLeaderEditId').value = '';
+        document.getElementById('btnCancelPastLeader').style.display = 'none';
+        saveLocalDraft();
+        renderLeaders();
+        showToast('Kum hruaitute save a ni.');
+      });
+
+      document.getElementById('btnCancelPastLeader').addEventListener('click', function () {
+        document.getElementById('pastLeaderForm').reset();
+        document.getElementById('pastLeaderEditId').value = '';
+        this.style.display = 'none';
+      });
+
+      // 6. Activities & Sports
+      document.getElementById('activityForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.activities.unshift({
+          id: Date.now(),
+          date: document.getElementById('actDate').value.trim(),
+          title: document.getElementById('actTitle').value.trim(),
+          status: document.getElementById('actStatus').value,
+          desc: document.getElementById('actDesc').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderActivitiesAndSports();
+        showToast('Hmalakna belh a ni.');
+      });
+
+      document.getElementById('sportForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.sports.unshift({
+          id: Date.now(),
+          year: document.getElementById('spYear').value.trim(),
+          event: document.getElementById('spEvent').value.trim(),
+          achievement: document.getElementById('spAch').value.trim(),
+          remark: document.getElementById('spRemark').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderActivitiesAndSports();
+        showToast('Sports record belh a ni.');
+      });
+
+      // 7. Assets & Finance
+      document.getElementById('assetForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.assets.push({
+          id: Date.now(),
+          name: document.getElementById('assetName').value.trim(),
+          qty: Number(document.getElementById('assetQty').value) || 0,
+          rate: Number(document.getElementById('assetRate').value) || 0,
+          contact: document.getElementById('assetContact').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderAssetsAndFinance();
+        showToast('Bungrua belh a ni.');
+      });
+
+      document.getElementById('financeForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.finance.push({
+          id: Date.now(),
+          date: document.getElementById('finDate').value.trim(),
+          particulars: document.getElementById('finPart').value.trim(),
+          income: Number(document.getElementById('finInc').value) || 0,
+          expense: Number(document.getElementById('finExp').value) || 0,
+          remark: document.getElementById('finRem').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderAssetsAndFinance();
+        showToast('Sum record belh a ni.');
+      });
+
+      // 8. Rules & Gallery
+      document.getElementById('btnSaveRules').addEventListener('click', function () {
+        state.rules = document.getElementById('adminRulesText').value;
+        saveLocalDraft();
+        showToast('Inkaihhruaina Dan Bu save a ni.');
+      });
+
+      document.getElementById('albumForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.albums.push({
+          id: Date.now(),
+          title: document.getElementById('albTitle').value.trim(),
+          url: document.getElementById('albUrl').value.trim(),
+          desc: document.getElementById('albDesc').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderRulesAndGallery();
+        showToast('Album link belh a ni.');
+      });
+
+      document.getElementById('photoForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.photos.unshift({
+          id: Date.now(),
+          title: document.getElementById('phTitle').value.trim(),
+          category: document.getElementById('phCat').value,
+          date: document.getElementById('phDate').value.trim(),
+          url: document.getElementById('phUrl').value.trim()
+        });
+        this.reset();
+        saveLocalDraft();
+        renderRulesAndGallery();
+        showToast('Thlalak belh a ni.');
+      });
+
+      // 9. Theme, Branding, PIN & Backup
+      document.getElementById('btnSaveTheme').addEventListener('click', function () {
+        state.theme.headerColor = document.getElementById('setHeaderColor').value;
+        state.theme.btnColor = document.getElementById('setBtnColor').value;
+        state.theme.bgColor = document.getElementById('setBgColor').value;
+        state.theme.bgImage = document.getElementById('setBgImage').value.trim();
+        applyAdminTheme();
+        saveLocalDraft();
+        showToast('Theme & Rawng settings save a ni.');
+      });
+
+      document.getElementById('btnResetTheme').addEventListener('click', function () {
+        state.theme = { headerColor: '#991b1b', btnColor: '#991b1b', syncBtnWithHeader: false, bgColor: '#f1f5f9', bgImage: '', overlayOpacity: 82 };
+        populateSettingsInputs();
+        applyAdminTheme();
+        saveLocalDraft();
+        showToast('Default theme-ah dah let a ni.');
+      });
+
+      document.getElementById('btnSaveBranding').addEventListener('click', function () {
+        state.logoUrl = document.getElementById('setLogoUrl').value.trim();
+        state.motto = document.getElementById('setMotto').value.trim();
+        state.footer.title = document.getElementById('setFooterTitle').value.trim();
+        state.footer.sub = document.getElementById('setFooterSub').value.trim();
+        state.footer.contact = document.getElementById('setFooterContact').value.trim();
+        applyAdminTheme();
+        saveLocalDraft();
+        showToast('Logo & Footer settings save a ni.');
+      });
+
+      document.getElementById('btnChangePin').addEventListener('click', function () {
+        var p1 = document.getElementById('newPinInput').value.trim();
+        var p2 = document.getElementById('confirmPinInput').value.trim();
+        if (!p1 || p1.length < 4) {
+          showToast('PIN thar chu character 4 tal a ni tur a ni.');
+          return;
+        }
+        if (p1 !== p2) {
+          showToast('PIN thar pahnih a inmil lo.');
+          return;
+        }
+        state.adminPin = p1;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+        document.getElementById('newPinInput').value = '';
+        document.getElementById('confirmPinInput').value = '';
+        showToast('Admin PIN thlak fel a ni!');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Chawngbawla_Section_Backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importJsonFile').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            var keepPin = state.adminPin;
+            state = normalizeData(parsed);
+            if (!parsed.adminPin) state.adminPin = keepPin;
+            saveLocalDraft();
+            renderAll();
+            showToast('Backup file import fel a ni!');
+          } catch (err) {
+            showToast('JSON file a dik lo.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnAdminResCsv').addEventListener('click', function () {
+        var rows = [['Sl', 'Hming', 'Gender', 'Pianni', 'Kum', 'Kohhran', 'Pa', 'Nu', 'House No', 'Bial', 'Phone', 'Aadhaar', 'EPIC', 'YMA Member', 'Category']];
+        (state.residents || []).filter(function (r) { return !r.isDeceased; }).forEach(function (r, i) {
+          rows.push([i + 1, r.hming, r.gender, r.dob, calcAge(r.dob), r.kohhran, r.paHming, r.nuHming, r.houseNo, r.bial, r.phone, r.aadhaar, r.epic, r.ymaMember, r.memberCategory]);
+        });
+        var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Chawngbawla_Residents_Admin.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      /* DELEGATED EDIT & DELETE HANDLERS */
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+
+        // Notices
+        if (t.hasAttribute('data-edit-notice')) {
+          var nid = Number(t.getAttribute('data-edit-notice'));
+          var n = state.notices.find(function (x) { return x.id === nid; });
+          if (n) {
+            document.getElementById('noticeEditId').value = n.id;
+            document.getElementById('noticeDate').value = n.date;
+            document.getElementById('noticeTitle').value = n.title;
+            document.getElementById('noticeText').value = n.text;
+            document.getElementById('btnCancelNotice').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+        if (t.hasAttribute('data-del-notice')) {
+          var dnid = Number(t.getAttribute('data-del-notice'));
+          state.notices = state.notices.filter(function (x) { return x.id !== dnid; });
+          saveLocalDraft(); renderNotices();
+        }
+
+        // Residents
+        if (t.hasAttribute('data-edit-res')) {
+          var rid = Number(t.getAttribute('data-edit-res'));
+          var r = state.residents.find(function (x) { return x.id === rid; });
+          if (r) {
+            document.getElementById('resEditId').value = r.id;
+            document.getElementById('resHming').value = r.hming;
+            document.getElementById('resGender').value = r.gender;
+            document.getElementById('resDob').value = r.dob;
+            document.getElementById('resAgePreview').value = calcAge(r.dob) + ' kum';
+            document.getElementById('resKohhran').value = r.kohhran;
+            document.getElementById('resPa').value = r.paHming;
+            document.getElementById('resNu').value = r.nuHming;
+            document.getElementById('resHouse').value = r.houseNo;
+            document.getElementById('resBial').value = r.bial;
+            document.getElementById('resPhone').value = r.phone;
+            document.getElementById('resAadhaar').value = r.aadhaar || '';
+            document.getElementById('resEpic').value = r.epic;
+            document.getElementById('resYma').value = r.ymaMember;
+            document.getElementById('resCategory').value = r.memberCategory || 'Annual Member';
+            document.getElementById('btnCancelRes').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+        if (t.hasAttribute('data-del-res')) {
+          var drid = Number(t.getAttribute('data-del-res'));
+          state.residents = state.residents.filter(function (x) { return x.id !== drid; });
+          saveLocalDraft(); renderResidents(); renderNotices();
+        }
+
+        // Mitthi
+        if (t.hasAttribute('data-edit-mitthi')) {
+          var mid = Number(t.getAttribute('data-edit-mitthi'));
+          var m = state.mitthi.find(function (x) { return x.id === mid; });
+          if (m) {
+            document.getElementById('mitthiEditId').value = m.id;
+            document.getElementById('mitthiName').value = m.name;
+            document.getElementById('mitthiGender').value = m.gender;
+            document.getElementById('mitthiAge').value = m.age;
+            document.getElementById('mitthiKohhran').value = m.kohhran;
+            document.getElementById('mitthiHouse').value = m.houseNo;
+            document.getElementById('mitthiBial').value = m.bial;
+            document.getElementById('mitthiDate').value = m.deathDate;
+            document.getElementById('mitthiRuang').value = m.ruangChhuak || 'Aih';
+            document.getElementById('mitthiRemark').value = m.remark || '';
+            document.getElementById('btnCancelMitthi').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+        if (t.hasAttribute('data-del-mitthi')) {
+          var dmid = Number(t.getAttribute('data-del-mitthi'));
+          state.mitthi = state.mitthi.filter(function (x) { return x.id !== dmid; });
+          saveLocalDraft(); renderMitthi(); renderNotices();
+        }
+
+        // Chhiatni
+        if (t.hasAttribute('data-edit-chhiatni')) {
+          var cid = Number(t.getAttribute('data-edit-chhiatni'));
+          var c = state.chhiatniFunds.find(function (x) { return x.id === cid; });
+          if (c) {
+            document.getElementById('chhiatniEditId').value = c.id;
+            document.getElementById('chhiatniYear').value = c.year;
+            document.getElementById('chhiatniHming').value = c.hming;
+            document.getElementById('chhiatniHouse').value = c.houseNo;
+            document.getElementById('chhiatniBial').value = c.bial;
+            document.getElementById('chhiatniAmount').value = c.amount;
+            document.getElementById('chhiatniTulDang').value = c.tulDang;
+            document.getElementById('btnCancelChhiatni').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+        if (t.hasAttribute('data-del-chhiatni')) {
+          var dcid = Number(t.getAttribute('data-del-chhiatni'));
+          state.chhiatniFunds = state.chhiatniFunds.filter(function (x) { return x.id !== dcid; });
+          saveLocalDraft(); renderChhiatni(); renderNotices();
+        }
+
+        // Leaders
+        if (t.hasAttribute('data-edit-leader')) {
+          var lid = Number(t.getAttribute('data-edit-leader'));
+          var l = state.leaders.find(function (x) { return x.id === lid; });
+          if (l) {
+            document.getElementById('leaderEditId').value = l.id;
+            document.getElementById('leaderNihna').value = l.nihna;
+            document.getElementById('leaderHming').value = l.hming;
+            document.getElementById('leaderPhone').value = l.phone;
+            document.getElementById('leaderBial').value = l.bial;
+            document.getElementById('btnCancelLeader').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+        if (t.hasAttribute('data-del-leader')) {
+          var dlid = Number(t.getAttribute('data-del-leader'));
+          state.leaders = state.leaders.filter(function (x) { return x.id !== dlid; });
+          saveLocalDraft(); renderLeaders();
+        }
+
+        // Past Leaders
+        if (t.hasAttribute('data-edit-past')) {
+          var pid = Number(t.getAttribute('data-edit-past'));
+          var p = state.pastLeaders.find(function (x) { return x.id === pid; });
+          if (p) {
+            document.getElementById('pastLeaderEditId').value = p.id;
+            document.getElementById('plYear').value = p.year;
+            document.getElementById('plLeader').value = p.leader;
+            document.getElementById('plAsstLeader').value = p.asstLeader;
+            document.getElementById('plSecretary').value = p.secretary;
+            document.getElementById('plAsstSecretary').value = p.asstSecretary || '';
+            document.getElementById('plTreasurer').value = p.treasurer;
+            document.getElementById('plFinSecretary').value = p.finSecretary || '';
+            document.getElementById('btnCancelPastLeader').style.display = 'inline-flex';
+          }
+        }
+        if (t.hasAttribute('data-del-past')) {
+          var dpid = Number(t.getAttribute('data-del-past'));
+          state.pastLeaders = state.pastLeaders.filter(function (x) { return x.id !== dpid; });
+          saveLocalDraft(); renderLeaders();
+        }
+
+        // Simple Deletes
+        if (t.hasAttribute('data-del-act')) {
+          state.activities = state.activities.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-act')); });
+          saveLocalDraft(); renderActivitiesAndSports();
+        }
+        if (t.hasAttribute('data-del-sport')) {
+          state.sports = state.sports.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-sport')); });
+          saveLocalDraft(); renderActivitiesAndSports();
+        }
+        if (t.hasAttribute('data-del-asset')) {
+          state.assets = state.assets.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-asset')); });
+          saveLocalDraft(); renderAssetsAndFinance();
+        }
+        if (t.hasAttribute('data-del-fin')) {
+          state.finance = state.finance.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-fin')); });
+          saveLocalDraft(); renderAssetsAndFinance();
+        }
+        if (t.hasAttribute('data-del-album')) {
+          state.albums = state.albums.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-album')); });
+          saveLocalDraft(); renderRulesAndGallery();
+        }
+        if (t.hasAttribute('data-del-photo')) {
+          state.photos = state.photos.filter(function (x) { return x.id !== Number(t.getAttribute('data-del-photo')); });
+          saveLocalDraft(); renderRulesAndGallery();
+        }
+      });
+
+      // Check existing session on reload
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        enterAdminApp();
+      }
+    })();
+  </script>
+</body>
+</html>

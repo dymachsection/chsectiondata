@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="lus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinthar Branch Y.M.A., Chawngbawla Section — Official Public Portal</title>
+  <style>
+    :root {
+      --header-bg: #991b1b;
+      --header-bg-end: #7f1d1d;
+      --btn-bg: #991b1b;
+      --btn-hover: #7f1d1d;
+      --accent-color: #991b1b;
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-light: #fffbeb;
+      --page-bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--page-bg);
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Translucent Overlay over Custom Background Image for Crisp Readability */
+    #bgOverlayLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-color: rgba(241, 245, 249, 0);
+      transition: background-color 0.25s ease;
+    }
+
+    .site-header, .main-container, .site-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Site Header */
+    .site-header {
+      background: linear-gradient(135deg, var(--header-bg-end) 0%, var(--header-bg) 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--gold-bright);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+      transition: background 0.25s ease;
+    }
+    .header-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 15px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-bright);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.22;
+    }
+    .brand-text .sub {
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    /* Live Sync Status Pill & Manual Refresh */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .sync-pill.live .sync-dot {
+      background: #22c55e;
+      box-shadow: 0 0 7px #22c55e;
+    }
+    .sync-pill.offline .sync-dot {
+      background: #f59e0b;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold-bright); color: #1c1300; border-color: #b45309; }
+    .btn-gold:hover { background: #fbbf24; }
+    .btn-primary, .btn-crimson { background: var(--btn-bg); color: #fff; }
+    .btn-primary:hover, .btn-crimson:hover { background: var(--btn-hover); }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.25); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn-sm { padding: 5px 11px; font-size: 0.77rem; border-radius: 7px; }
+
+    /* Navigation Bar */
+    .nav-bar {
+      background: rgba(0, 0, 0, 0.26);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.94);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .nav-tab.active {
+      background: var(--gold-bright);
+      color: #1c1300;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 22px auto;
+      padding: 0 18px;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-box.gold { border-left-color: var(--gold-bright); }
+    .stat-box.green { border-left-color: var(--success); }
+    .stat-box.blue { border-left-color: #1d4ed8; }
+    .stat-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(125deg, var(--header-bg-end), var(--header-bg));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      border: 1px solid var(--gold-bright);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero-banner h2 { font-size: 1.42rem; font-weight: 800; margin-bottom: 6px; }
+    .hero-banner p { color: #fde68a; font-size: 0.92rem; font-weight: 600; }
+
+    /* Sub-tabs */
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sub-tab-btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.97);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--btn-bg);
+      color: #fff;
+      border-color: var(--btn-bg);
+    }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Toolbar & Inputs */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input[type="text"], input[type="number"], select {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
+    }
+    .search-input { min-width: 220px; flex: 1; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 620px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+    tfoot td {
+      background: var(--gold-light);
+      font-weight: 800;
+      color: var(--accent-color);
+      border-top: 2px solid var(--gold-bright);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-theme { background: var(--btn-bg); color: #fff; }
+    .badge-gold { background: var(--gold-light); color: #92400e; border: 1px solid #fde68a; }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* Leader Cards */
+    .leader-card {
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-color);
+      border-radius: 11px;
+      padding: 15px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .leader-role {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .leader-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .leader-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Year Cards */
+    .year-card {
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .year-card:hover { border-color: var(--gold-bright); }
+    .year-card.active {
+      border-color: var(--accent-color);
+      background: #f8fafc;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .photo-card img:hover { transform: scale(1.02); }
+    .photo-meta { padding: 12px; }
+
+    /* Lightbox Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      border-top: 5px solid var(--gold-bright);
+    }
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-close {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Footer */
+    .site-footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 20px;
+      margin-top: 36px;
+      border-top: 4px solid var(--gold-bright);
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 640px) {
+      .brand-text h1 { font-size: 1.05rem; }
+    }
+
+    @media print {
+      #bgOverlayLayer, .site-header, .nav-bar, .toolbar, .site-footer, .btn { display: none !important; }
+      body { background: #fff !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OVERLAY LAYER FOR BACKGROUND IMAGE READABILITY -->
+  <div id="bgOverlayLayer"></div>
+
+  <!-- SITE HEADER (PUBLIC VIEW ONLY — ZERO ADMIN OR PIN ELEMENTS) -->
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="logo-wrap" id="headerLogoContainer" title="Dinthar Branch Y.M.A."></div>
+        <div class="brand-text">
+          <h1>DINTHAR BRANCH Y.M.A. — CHAWNGBAWLA SECTION</h1>
+          <div class="sub" id="headerMottoText">Dinthar Veng, Aizawl, Mizoram - 796001 | Kristian Nun Dan Tha Ngaihsan, Hunawl Hman That, Tanpui Ngaite Tanpui</div>
+        </div>
+      </div>
+
+      <div class="sync-bar">
+        <div class="sync-pill offline" id="syncStatusPill" title="Google Sheets Live Connection Status">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Offline Cache</span>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnManualRefresh" title="Google Sheets aṭangin data thar la rawh">
+          &#8635; Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <!-- 10 NAVIGATION TABS -->
+    <nav class="nav-bar" aria-label="Main Navigation">
+      <div class="nav-inner" id="mainNav">
+        <button type="button" class="nav-tab active" data-tab="tab-home">Home</button>
+        <button type="button" class="nav-tab" data-tab="tab-profile">Section Profile</button>
+        <button type="button" class="nav-tab" data-tab="tab-mitthi">Mitthi Chhinchhiahna</button>
+        <button type="button" class="nav-tab" data-tab="tab-chhiatni">Chhiatni Fund</button>
+        <button type="button" class="nav-tab" data-tab="tab-hruaitute">Hruaitute</button>
+        <button type="button" class="nav-tab" data-tab="tab-hmalakna">Hmalakna &amp; Sports</button>
+        <button type="button" class="nav-tab" data-tab="tab-bungrua">Bungrua &amp; Hawhman</button>
+        <button type="button" class="nav-tab" data-tab="tab-sum">Sum Dinhmun</button>
+        <button type="button" class="nav-tab" data-tab="tab-dan">Inkaihhruaina Dan</button>
+        <button type="button" class="nav-tab" data-tab="tab-gallery">Thlalak Gallery</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+
+    <!-- 1. HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-banner">
+        <div>
+          <h2>Chibai! Chawngbawla Section Portal-ah Kan Lo Lawm A Che</h2>
+          <p>"Tanpui Ngaite Tanpuitu" — Dinthar Branch Y.M.A., Chawngbawla Section (PIN: 796001)</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" data-jump="tab-profile">Section Profile Enna</button>
+          <button type="button" class="btn btn-outline-light" data-jump="tab-chhiatni">Chhiatni Fund</button>
+        </div>
+      </div>
+
+      <div class="grid-5" id="homeStatsGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Thupuan / Notice Board</h3>
+            <span class="badge badge-gold">Official Notices</span>
+          </div>
+          <div id="homeNoticeList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Hmalakna Lo Awm Tur &amp; Section Chanchin</h3>
+            <button type="button" class="btn btn-outline btn-sm" data-jump="tab-hmalakna">En Vek</button>
+          </div>
+          <div id="homeUpcomingList"></div>
+          <div style="margin-top:14px; padding:14px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:0.85rem;">
+            <strong style="color:var(--accent-color); display:block; margin-bottom:4px;">Veng &amp; Section Address</strong>
+            <p style="color:#334155;">Dinthar Branch Y.M.A., Chawngbawla Section, Dinthar Veng, Aizawl, Mizoram — PIN: 796001. Bial 1-na aṭanga Bial 4-na huam chhung.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SECTION PROFILE TAB -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="sub-tabs" id="profileSubTabs">
+        <button type="button" class="sub-tab-btn active" data-sub="sub-dashboard">Section Dashboard</button>
+        <button type="button" class="sub-tab-btn" data-sub="sub-sheet">Mihring Details Sheet</button>
+        <button type="button" class="sub-tab-btn" data-sub="sub-yma-list">Y.M.A. Member List</button>
+      </div>
+
+      <!-- Sub-tab 1: Section Dashboard -->
+      <div id="sub-dashboard" class="sub-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Mihring Awmzat Hrim2 (Chawngbawla Section)</h3>
+            <span class="badge badge-gold">Auto-calculated</span>
+          </div>
+          <div class="grid-4" id="dashPopGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Y.M.A. Member Dinhmun &amp; Category</h3>
+          </div>
+          <div class="grid-3" id="dashYmaTopGrid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member Category</th>
+                  <th>Mipa Zat</th>
+                  <th>Hmeichhe Zat</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="dashYmaCatBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Kum Bithliah (Age Groups)</h3>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:100%">
+                <thead>
+                  <tr>
+                    <th>Kum Bithliah</th>
+                    <th>Mipa</th>
+                    <th>Hmeichhia</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="dashAgeBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Kohhran Hrang Hrang Awmzat</h3>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:100%">
+                <thead>
+                  <tr>
+                    <th>Kohhran</th>
+                    <th>Mipa</th>
+                    <th>Hmeichhia</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="dashKohhranBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: Mihring Details Sheet -->
+      <div id="sub-sheet" class="sub-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Mihring Details Sheet (Chawngbawla Section)</h3>
+            <button type="button" class="btn btn-crimson btn-sm" id="btnExportResCsv">Download CSV (Excel)</button>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="resSearch" class="search-input" placeholder="Hming, House No., Bial, Phone, EPIC zawnna..." />
+            <select id="resFilterBial">
+              <option value="">Bial/Kawn (A Vek)</option>
+            </select>
+            <select id="resFilterGender">
+              <option value="">Mipa/Hmeichhia (A Vek)</option>
+              <option value="Mipa">Mipa</option>
+              <option value="Hmeichhia">Hmeichhia</option>
+            </select>
+            <select id="resFilterKohhran">
+              <option value="">Kohhran (A Vek)</option>
+            </select>
+            <select id="resFilterYma">
+              <option value="">Y.M.A. Member (A Vek)</option>
+              <option value="Aw">Aw (YMA Member)</option>
+              <option value="Aih">Aih</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sl. No.</th>
+                  <th>Hming</th>
+                  <th>Mipa/Hmeichhia</th>
+                  <th>Pianni (DD/MM/YYYY)</th>
+                  <th>Kum</th>
+                  <th>Kohhran</th>
+                  <th>Pa Hming</th>
+                  <th>Nu Hming</th>
+                  <th>House No.</th>
+                  <th>Bial/Kawn</th>
+                  <th>Phone No.</th>
+                  <th>Aadhaar (Masked)</th>
+                  <th>EPIC Voter ID</th>
+                  <th>Y.M.A. Member</th>
+                  <th>Member Category</th>
+                </tr>
+              </thead>
+              <tbody id="residentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3: Y.M.A. Member List -->
+      <div id="sub-yma-list" class="sub-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Y.M.A. Member List &amp; Category</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="badge badge-green" id="ymaSyncCountBadge">0 Members</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnExportYmaCsv">Download CSV (Excel)</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="ymaSearch" class="search-input" placeholder="Y.M.A. Member hming, House No. zawnna..." />
+            <select id="ymaFilterCat">
+              <option value="">Category (A Vek)</option>
+              <option value="Patron Member">Patron Member</option>
+              <option value="Life Member">Life Member</option>
+              <option value="Annual Member">Annual Member</option>
+            </select>
+            <select id="ymaFilterGender">
+              <option value="">Mipa/Hmeichhia (A Vek)</option>
+              <option value="Mipa">Mipa</option>
+              <option value="Hmeichhia">Hmeichhia</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sl. No.</th>
+                  <th>Hming</th>
+                  <th>Mipa/Hmeichhia</th>
+                  <th>Kum</th>
+                  <th>Kohhran</th>
+                  <th>House No.</th>
+                  <th>Bial/Kawn</th>
+                  <th>Phone No.</th>
+                  <th>Member Category</th>
+                </tr>
+              </thead>
+              <tbody id="ymaMembersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MITTHI CHHINCHHIAHNA TAB -->
+    <section id="tab-mitthi" class="tab-panel">
+      <div class="grid-4" id="mitthiStatsGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Mitthi Chhinchhiahna List</h3>
+          <span class="badge badge-theme">Chawngbawla Section Obituary Register</span>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="mitthiSearch" class="search-input" placeholder="Mitthi hming, Kohhran, House No., Ruang chhuahna..." />
+          <select id="mitthiYearFilter">
+            <option value="2026">Kum 2026 (Kum Kallai)</option>
+            <option value="2025">Kum 2025</option>
+            <option value="ALL">Zawng Zawng (All Years)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sl. No.</th>
+                <th>Hming Pum</th>
+                <th>Mipa/Hmeichhia</th>
+                <th>Kum</th>
+                <th>Kohhran</th>
+                <th>House No.</th>
+                <th>Bial/Kawn</th>
+                <th>Thih Ni</th>
+                <th>Thih Hun</th>
+                <th>Ruang Chhuak &amp; Hmun</th>
+              </tr>
+            </thead>
+            <tbody id="mitthiTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CHHIATNI FUND TAB -->
+    <section id="tab-chhiatni" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Chhiatni Fund — Kum Hrang Hrang Enletna Dashboard</h3>
+          <span class="badge badge-gold" id="chhiatniOverallBadge">Overall Total: ₹0</span>
+        </div>
+        <div class="grid-4" id="chhiatniYearCards"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" id="chhiatniTableHeading">Chhiatni Fund (Kum 2026)</h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-theme" id="chhiatniTotalBadge">Sum Hmuh Belhkhawm: ₹0</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportChhiatniCsv">Download CSV (Excel)</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="chhiatniSearch" class="search-input" placeholder="Hming, House No., Bial, Ṭul dang zawnna..." />
+          <select id="chhiatniYearSelect"></select>
+          <select id="chhiatniBialFilter">
+            <option value="">Bial (A Vek)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sl. No.</th>
+                <th>Hming</th>
+                <th>House No.</th>
+                <th>Bial</th>
+                <th>Thawh Zât (₹)</th>
+                <th>Ṭul Dang</th>
+              </tr>
+            </thead>
+            <tbody id="chhiatniTableBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" style="text-align:right;">Sum Hmuh Belhkhawm (Total):</td>
+                <td id="chhiatniFooterSum">₹0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HRUAITUTE TAB -->
+    <section id="tab-hruaitute" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Tunlai Hruaitute (Chawngbawla Section)</h3>
+          <span class="badge badge-theme">Office Bearers</span>
+        </div>
+        <div class="grid-3" id="currentLeadersCards"></div>
+      </div>
+
+      <div class="card" id="committeeMembersCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">Section Committee Members</h3>
+        </div>
+        <div class="grid-4" id="committeeMembersGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Kum Hrang Hranga Hruaitu Lo Ni Tawhte</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kum</th>
+                <th>Leader</th>
+                <th>Asst. Leader</th>
+                <th>Secretary</th>
+                <th>Asst. Secretary</th>
+                <th>Treasurer</th>
+                <th>Fin. Secretary</th>
+              </tr>
+            </thead>
+            <tbody id="pastLeadersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HMALAKNA & SPORTS TAB -->
+    <section id="tab-hmalakna" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Section Hmalakna &amp; Hnatlang</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ni / Hun</th>
+                <th>Hmalakna Hming</th>
+                <th>Dinhmun</th>
+                <th>Hmun &amp; Sawifiahna</th>
+              </tr>
+            </thead>
+            <tbody id="activitiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Sport Achievement &amp; Fixtures Record</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kum</th>
+                <th>Infiamna (Tournament / Event)</th>
+                <th>Hlawhtlinna / Result</th>
+                <th>Hmun / Remark</th>
+              </tr>
+            </thead>
+            <tbody id="sportsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BUNGRUA & HAWHMAN TAB -->
+    <section id="tab-bungrua" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Bungraw Hawhman Chhutna (Rental Fee Calculator)</h3>
+        </div>
+        <div class="toolbar">
+          <select id="calcAssetSelect" style="min-width:220px;"></select>
+          <input type="number" id="calcQty" min="1" value="10" style="width:110px;" placeholder="A zat" />
+          <input type="number" id="calcDays" min="1" value="1" style="width:110px;" placeholder="Ni zat" />
+          <div style="font-weight:800; font-size:1.05rem; color:var(--accent-color); padding:6px 12px; background:var(--gold-light); border-radius:8px; border:1px solid var(--gold-bright);">
+            A Man Tur: <span id="calcResult">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Section Bungrua Neih Hrang Hrang</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sl. No.</th>
+                <th>Bungraw Hming</th>
+                <th>Neih Zat</th>
+                <th>Hawhman (Ni Khat)</th>
+                <th>Mawhphurtu / Contact</th>
+              </tr>
+            </thead>
+            <tbody id="assetsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SUM DINHMUN TAB -->
+    <section id="tab-sum" class="tab-panel">
+      <div class="grid-3" id="financeSummaryGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Section Sum Vawn Dan Record</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ni</th>
+                <th>Thil Hming (Particulars)</th>
+                <th>Sum Luhna (₹)</th>
+                <th>Sum Hmanna (₹)</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+            <tbody id="financeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. INKAIHHRUAINA DAN TAB -->
+    <section id="tab-dan" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Chawngbawla Section Inkaihhruaina Dan Bu</h3>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div id="rulesContent" style="white-space:pre-line; font-size:0.93rem; line-height:1.75; color:#1e293b;"></div>
+      </div>
+    </section>
+
+    <!-- 10. THLALAK GALLERY TAB -->
+    <section id="tab-gallery" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Photo Album Links (Google Photos / Drive / Facebook)</h3>
+        </div>
+        <div class="grid-3" id="albumLinksGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Thlalak Gallery</h3>
+          <select id="galleryCatFilter">
+            <option value="">Category (A Vek)</option>
+            <option value="Hnatlang">Hnatlang</option>
+            <option value="Infiamna">Infiamna</option>
+            <option value="Programme">Programme</option>
+            <option value="Hruaitute">Hruaitute</option>
+          </select>
+        </div>
+        <div class="gallery-grid" id="photoGalleryGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (PUBLIC ONLY — ZERO ADMIN OR PIN LINKS) -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#fff;" id="footerTitle">Dinthar Branch Y.M.A., Chawngbawla Section</strong><br />
+        <span id="footerSub">Dinthar Veng, Aizawl, Mizoram - 796001 • "Tanpui Ngaite Tanpuitu"</span>
+      </div>
+      <div>
+        <span id="footerContact">Leader: 98623-41201 | Secretary: 98625-77410</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FULL-SCREEN LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="lightboxTitle" style="color:#fde68a; font-size:1rem;">Thlalak</h3>
+        <button type="button" class="modal-close" id="btnCloseLightbox">&times;</button>
+      </div>
+      <div style="padding:18px; text-align:center;">
+        <img id="lightboxImg" src="" alt="Preview" style="max-width:100%; max-height:74vh; border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastMsg">Updated</div>
+
+  <script>
+    // =========================================================================
+    // GOOGLE APPS SCRIPT LIVE SYNC CONFIGURATION
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwhzAmdalou58_HYQJ-U4428RV52feGmuSi50q8tBFJ7SLVFDgiOyQ5xGTt2rnFm-BH/exec";
+
+    (function () {
+      'use strict';
+
+      var CACHE_KEY = 'yma_chawngbawla_public_cache_v2';
+      var API_OVERRIDE_KEY = 'yma_chawngbawla_api_url_override';
+
+      var DEFAULT_DATA = {
+        logoUrl: '',
+        motto: 'Dinthar Veng, Aizawl, Mizoram - 796001 | Kristian Nun Dan Tha Ngaihsan, Hunawl Hman That, Tanpui Ngaite Tanpui',
+        theme: {
+          headerColor: '#991b1b',
+          btnColor: '#991b1b',
+          syncBtnWithHeader: true,
+          bgColor: '#f1f5f9',
+          bgImage: '',
+          overlayOpacity: 82
+        },
+        footer: {
+          title: 'Dinthar Branch Y.M.A., Chawngbawla Section',
+          sub: 'Dinthar Veng, Aizawl, Mizoram - 796001 • "Tanpui Ngaite Tanpuitu"',
+          contact: 'Leader: 98623-41201 | Secretary: 98625-77410'
+        },
+        notices: [
+          { id: 1, date: '05/12/2026', title: 'Chawngbawla Section Hnatlangpui', text: 'Zirtawpni zing dar 7:00-ah Section chhung kawngpui leh tuihawk luankawr tihfai hnatlang neih tur a ni. Member zawng zawng thawk chhuak turin kan inngen e.' },
+          { id: 2, date: '12/12/2026', title: 'Kum 2026 Chhiatni Fund Khawn Khawm', text: 'Kum 2026 Chhiatni Fund la pe lote chuan Bial hruaitute hnenah emaw Treasurer hnenah pek fel vek tur a ni.' }
+        ],
+        residents: [
+          { id: 101, hming: 'Pu Lalhmangaiha', gender: 'Mipa', dob: '1978-04-14', kohhran: 'Presbyterian', paHming: 'Pu Rochhunga (L)', nuHming: 'Pi Lalkhumi', houseNo: 'C-101', bial: 'Bial 1-na', phone: '98623-41201', aadhaar: '4829-1920-0001', epic: 'MIZ1402918', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 102, hming: 'Pi Zothanpuii', gender: 'Hmeichhia', dob: '1981-09-22', kohhran: 'Presbyterian', paHming: 'Pu Thangliana', nuHming: 'Pi Liankimi', houseNo: 'C-101', bial: 'Bial 1-na', phone: '98623-41202', aadhaar: '4829-1920-0002', epic: 'MIZ1402919', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 103, hming: 'Tv. Vanlalruata', gender: 'Mipa', dob: '2001-02-10', kohhran: 'Presbyterian', paHming: 'Pu Lalhmangaiha', nuHming: 'Pi Zothanpuii', houseNo: 'C-101', bial: 'Bial 1-na', phone: '87309-11204', aadhaar: '4829-1920-0003', epic: 'MIZ2209811', ymaMember: 'Aw', memberCategory: 'Annual Member', isDeceased: false },
+          { id: 104, hming: 'Lalrindiki', gender: 'Hmeichhia', dob: '2013-06-18', kohhran: 'Presbyterian', paHming: 'Pu Lalhmangaiha', nuHming: 'Pi Zothanpuii', houseNo: 'C-101', bial: 'Bial 1-na', phone: '-', aadhaar: '4829-1920-0004', epic: '-', ymaMember: 'Aih', memberCategory: '-', isDeceased: false },
+          { id: 105, hming: 'Pu K. Lalthlamuana', gender: 'Mipa', dob: '1952-11-05', kohhran: 'Baptist', paHming: 'Pu K. Thangzuala (L)', nuHming: 'Pi Biakveli (L)', houseNo: 'C-108', bial: 'Bial 2-na', phone: '94361-55091', aadhaar: '4829-1920-0005', epic: 'MIZ1104822', ymaMember: 'Aw', memberCategory: 'Patron Member', isDeceased: false },
+          { id: 106, hming: 'Nl. Lalrinfeli', gender: 'Hmeichhia', dob: '1999-08-30', kohhran: 'UPC (NEI)', paHming: 'Pu R. Lalsangliana', nuHming: 'Pi Vanlalhruaii', houseNo: 'C-115', bial: 'Bial 3-na', phone: '89741-66209', aadhaar: '4829-1920-0006', epic: 'MIZ2108743', ymaMember: 'Aw', memberCategory: 'Annual Member', isDeceased: false },
+          { id: 107, hming: 'Pu H. Lalthanzuala', gender: 'Mipa', dob: '1986-01-25', kohhran: 'Salvation Army', paHming: 'Pu H. Rokhuma', nuHming: 'Pi Lalthanpari', houseNo: 'C-122', bial: 'Bial 4-na', phone: '98625-77410', aadhaar: '4829-1920-0007', epic: 'MIZ1705621', ymaMember: 'Aw', memberCategory: 'Life Member', isDeceased: false },
+          { id: 108, hming: 'Pi Lalnunmawii', gender: 'Hmeichhia', dob: '1950-03-12', kohhran: 'Roman Catholic', paHming: 'Pu Zoramthanga (L)', nuHming: 'Pi Chawngpuii (L)', houseNo: 'C-129', bial: 'Bial 4-na', phone: '96121-33489', aadhaar: '4829-1920-0008', epic: 'MIZ1093412', ymaMember: 'Aw', memberCategory: 'Patron Member', isDeceased: false }
+        ],
+        mitthi: [
+          { id: 201, name: 'Pu R. Thangkhuma', gender: 'Mipa', age: 76, kohhran: 'Presbyterian', houseNo: 'C-104', bial: 'Bial 1-na', deathDate: '2026-02-18', deathTime: '06:30 A.M.', ruangChhuak: 'Aih', remark: 'Vengchhungah vui' },
+          { id: 202, name: 'Pi Lalkhumi', gender: 'Hmeichhia', age: 81, kohhran: 'Baptist', houseNo: 'C-119', bial: 'Bial 3-na', deathDate: '2026-06-09', deathTime: '02:15 P.M.', ruangChhuak: 'Aw', remark: 'Lunglei-ah ruang phurh chhuah' },
+          { id: 203, name: 'Tv. Lalramnghaka', gender: 'Mipa', age: 29, kohhran: 'UPC (NEI)', houseNo: 'C-125', bial: 'Bial 4-na', deathDate: '2026-09-24', deathTime: '11:45 P.M.', ruangChhuak: 'Aih', remark: 'Vengchhungah vui' },
+          { id: 204, name: 'Pu C. Lalsangliana', gender: 'Mipa', age: 74, kohhran: 'Presbyterian', houseNo: 'C-111', bial: 'Bial 2-na', deathDate: '2025-11-12', deathTime: '08:10 A.M.', ruangChhuak: 'Aw', remark: 'Champhai-ah ruang chhuak' }
+        ],
+        chhiatniYears: ['2024', '2025', '2026'],
+        chhiatniFunds: [
+          { id: 301, year: '2026', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 500, tulDang: 'Receipt #01 (15/01/2026)' },
+          { id: 302, year: '2026', hming: 'Pu K. Lalthlamuana', houseNo: 'C-108', bial: 'Bial 2-na', amount: 500, tulDang: 'Receipt #02 (18/01/2026)' },
+          { id: 303, year: '2026', hming: 'Nl. Lalrinfeli', houseNo: 'C-115', bial: 'Bial 3-na', amount: 300, tulDang: 'Receipt #03 (02/02/2026)' },
+          { id: 304, year: '2026', hming: 'Pu H. Lalthanzuala', houseNo: 'C-122', bial: 'Bial 4-na', amount: 500, tulDang: 'Receipt #04 (10/02/2026)' },
+          { id: 305, year: '2026', hming: 'Pi Lalnunmawii', houseNo: 'C-129', bial: 'Bial 4-na', amount: 400, tulDang: 'Receipt #05' },
+          { id: 306, year: '2025', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 500, tulDang: 'Kum 2025 Fund' },
+          { id: 307, year: '2025', hming: 'Pu K. Lalthlamuana', houseNo: 'C-108', bial: 'Bial 2-na', amount: 500, tulDang: 'Kum 2025 Fund' },
+          { id: 308, year: '2024', hming: 'Pu Lalhmangaiha', houseNo: 'C-101', bial: 'Bial 1-na', amount: 400, tulDang: 'Kum 2024 Fund' }
+        ],
+        leaders: [
+          { id: 401, nihna: 'Leader', hming: 'Pu Lalhmangaiha', phone: '98623-41201', bial: 'Bial 1-na' },
+          { id: 402, nihna: 'Asst. Leader', hming: 'Pu K. Lalthlamuana', phone: '94361-55091', bial: 'Bial 2-na' },
+          { id: 403, nihna: 'Secretary', hming: 'Pu H. Lalthanzuala', phone: '98625-77410', bial: 'Bial 4-na' },
+          { id: 404, nihna: 'Asst. Secretary', hming: 'Tv. Vanlalruata', phone: '87309-11204', bial: 'Bial 1-na' },
+          { id: 405, nihna: 'Treasurer', hming: 'Pi Zothanpuii', phone: '98623-41202', bial: 'Bial 1-na' },
+          { id: 406, nihna: 'Fin. Secretary', hming: 'Nl. Lalrinfeli', phone: '89741-66209', bial: 'Bial 3-na' }
+        ],
+        committeeMembers: [
+          { id: 451, hming: 'Pu R. Lalsangliana', bial: 'Bial 3-na', phone: '94361-20911' },
+          { id: 452, hming: 'Pi Lalnunmawii', bial: 'Bial 4-na', phone: '96121-33489' },
+          { id: 453, hming: 'Tv. Lalhmachhuana', bial: 'Bial 2-na', phone: '87319-44102' },
+          { id: 454, hming: 'Nl. Vanlalhmangaihi', bial: 'Bial 1-na', phone: '98621-88340' }
+        ],
+        pastLeaders: [
+          { id: 501, year: '2025', leader: 'Pu Lalhmangaiha', asstLeader: 'Pu R. Lalsangliana', secretary: 'Pu H. Lalthanzuala', asstSecretary: 'Tv. Vanlalruata', treasurer: 'Pi Zothanpuii', finSecretary: 'Nl. Lalrinfeli' },
+          { id: 502, year: '2024', leader: 'Pu R. Lalsangliana', asstLeader: 'Pu K. Lalthlamuana', secretary: 'Tv. Vanlalruata', asstSecretary: 'Nl. Lalrinfeli', treasurer: 'Pi Lalnunmawii', finSecretary: 'Pu H. Lalthanzuala' },
+          { id: 503, year: '2023', leader: 'Pu K. Lalthlamuana', asstLeader: 'Pu Lalhmangaiha', secretary: 'Tv. Vanlalruata', asstSecretary: 'Pu H. Lalthanzuala', treasurer: 'Pi Lalnunmawii', finSecretary: 'Pi Zothanpuii' }
+        ],
+        activities: [
+          { id: 601, date: '15/06/2026', title: 'Y.M.A. Day Faina Hnatlang', status: 'Lo Neih Tawh', desc: 'Chawngbawla Section chhung kawngpui leh thlanmual kawng tihfai.' },
+          { id: 602, date: '18/10/2026', title: 'Thisen Pek (Blood Donation)', status: 'Lo Neih Tawh', desc: 'Civil Hospital Aizawl tan thisen unit 34 pek a ni.' },
+          { id: 603, date: '20/12/2026', title: 'Krismas Hnatlang & Decoration', status: 'Neih Leh Tur', desc: 'Section chhung kawn chei leh faina hnatlang.' }
+        ],
+        sports: [
+          { id: 701, year: '2026', event: 'Dinthar Branch Inter-Section Futsal', achievement: 'Champion', remark: 'Final-ah 3-1 in hnehna chan a ni' },
+          { id: 702, year: '2026', event: 'Branch Volleyball Tournament (Hmeichhia)', achievement: 'Runners-up', remark: 'Chawngbawla Section Team' },
+          { id: 703, year: '2025', event: 'Y.M.A. Day Tug-of-War', achievement: '1st Prize', remark: 'Mipa team' }
+        ],
+        assets: [
+          { id: 801, name: 'Plastic Thutthleng', qty: 150, rate: 5, contact: 'Property Secy. (98625-77410)' },
+          { id: 802, name: 'Silpauline (Lian)', qty: 4, rate: 200, contact: 'Property Secy. (98625-77410)' },
+          { id: 803, name: 'Dekchi (Lian)', qty: 3, rate: 150, contact: 'Property Secy. (98625-77410)' },
+          { id: 804, name: 'Sound System & Mike', qty: 1, rate: 1000, contact: 'Asst. Secy. (87309-11204)' }
+        ],
+        finance: [
+          { id: 901, date: '10/01/2026', particulars: 'Opening Balance (Kum 2025 aṭanga chhawm)', income: 28500, expense: 0, remark: 'Bank & Cash' },
+          { id: 902, date: '22/03/2026', particulars: 'Bungraw Hawhman Lut', income: 4200, expense: 0, remark: 'Thutthleng & Silpauline' },
+          { id: 903, date: '15/06/2026', particulars: 'Y.M.A. Day Hnatlang Thingpui & Chhang', income: 0, expense: 3100, remark: 'Voucher #04' },
+          { id: 904, date: '12/09/2026', particulars: 'Inter-Section Futsal Jersey & Entry Fee', income: 0, expense: 5500, remark: 'Voucher #09' }
+        ],
+        rules:
+          'Bung 1: Hming leh Huam Chin\n' +
+          'He pawl hming chu "Dinthar Branch Y.M.A., Chawngbawla Section" a ni a, Dinthar Veng, Aizawl (PIN: 796001) chhunga Chawngbawla Section ramri chhung a huam ang.\n\n' +
+          'Bung 2: Thupui leh Thiltum\n' +
+          '1. Kristian nun dan ṭha ngaihsan.\n' +
+          '2. Hun awl hman ṭhat.\n' +
+          '3. Tanpui ngaite tanpui.\n\n' +
+          'Bung 3: Member Nih Dan leh Category\n' +
+          'Chawngbawla Section chhunga cheng kum 15 chin chunglam Y.M.A. dan pawmte chu member an ni thei a; Patron Member, Life Member, leh Annual Member category-a chhinchhiah an ni.\n\n' +
+          'Bung 4: Hruaitute leh Mawhphurhna\n' +
+          'Section hruaitute (Leader, Asst. Leader, Secretary, Asst. Secretary, Treasurer, Fin. Secretary) chu kum khat atan Section General Meeting-ah thlan ṭhin an ni.\n\n' +
+          'Bung 5: Chhiatni Fund & Ruang Chhuak Kalphung\n' +
+          'Section chhunga chhungtin ten kum tina rel zat Chhiatni Fund an thawh ṭhin ang a, chhiat tawk (mitthi nei) chhungte tan Section bungrua zawng zawng a thlawnin hman tir vek tur a ni.\n\n' +
+          'Bung 6: Sum leh Bungraw Enkawl Dan\n' +
+          'Section sum leh bungruate chu Treasurer, Fin. Secretary leh Property Secretary ten fel takin an vawng ang a, kumtawp General Meeting-ah audit report an pe tur a ni.',
+        albums: [
+          { id: 1001, title: 'Y.M.A. Day Hnatlang 2026', url: 'https://photos.google.com', desc: 'Chawngbawla Section hnatlang thlalakte' },
+          { id: 1002, title: 'Inter-Section Futsal Champion', url: 'https://drive.google.com', desc: 'Infiamna leh lawmman lak thlalak' }
+        ],
+        photos: [
+          { id: 1101, title: 'Chawngbawla Section Hnatlang', category: 'Hnatlang', date: '15/06/2026', url: 'https://placehold.co/600x400/991b1b/fde68a?text=Chawngbawla+Section+Hnatlang' },
+          { id: 1102, title: 'Futsal Champion Team 2026', category: 'Infiamna', date: '12/09/2026', url: 'https://placehold.co/600x400/0f172a/fbbf24?text=Futsal+Champion+2026' },
+          { id: 1103, title: 'Section Hruaitute 2026', category: 'Hruaitute', date: '01/02/2026', url: 'https://placehold.co/600x400/14532d/fde68a?text=Section+Hruaitute+2026' }
+        ]
+      };
+
+      var state = {
+        data: loadCachedData(),
+        selectedChhiatniYear: '2026'
+      };
+
+      function sanitizeData(rawObj) {
+        var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        if (rawObj && typeof rawObj === 'object') {
+          base = Object.assign(base, rawObj);
+          delete base.adminPin;
+        }
+        base.theme = Object.assign({
+          headerColor: '#991b1b',
+          btnColor: '#991b1b',
+          syncBtnWithHeader: true,
+          bgColor: '#f1f5f9',
+          bgImage: '',
+          overlayOpacity: 82
+        }, base.theme || {});
+        return base;
+      }
+
+      function loadCachedData() {
+        try {
+          var cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            return sanitizeData(JSON.parse(cached));
+          }
+        } catch (e) {}
+        return sanitizeData(null);
+      }
+
+      function saveCache(obj) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      function resolveApiUrl() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qp = params.get('api');
+          if (qp && qp.startsWith('http')) {
+            localStorage.setItem(API_OVERRIDE_KEY, qp);
+            return qp;
+          }
+          var savedOverride = localStorage.getItem(API_OVERRIDE_KEY);
+          if (savedOverride && savedOverride.startsWith('http')) {
+            return savedOverride;
+          }
+        } catch (e) {}
+        return GOOGLE_SCRIPT_URL;
+      }
+
+      function setSyncStatus(mode, text) {
+        var pill = document.getElementById('syncStatusPill');
+        var label = document.getElementById('syncStatusText');
+        pill.classList.remove('live', 'offline');
+        pill.classList.add(mode);
+        label.textContent = text;
+      }
+
+      function fetchLiveFromGoogleSheets(manualTrigger) {
+        var apiUrl = resolveApiUrl();
+        if (!apiUrl || !apiUrl.startsWith('http')) {
+          setSyncStatus('offline', 'Offline Cache');
+          return;
+        }
+
+        setSyncStatus('offline', 'Syncing...');
+        var sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+        var fetchUrl = apiUrl + sep + 'action=get&t=' + Date.now();
+
+        fetch(fetchUrl, { method: 'GET', cache: 'no-store' })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('Network error');
+            return resp.json();
+          })
+          .then(function (json) {
+            var payload = (json && json.data && typeof json.data === 'object') ? json.data : json;
+            if (payload && typeof payload === 'object' && (payload.residents || payload.leaders || payload.notices)) {
+              state.data = sanitizeData(payload);
+              saveCache(state.data);
+              renderAll();
+              setSyncStatus('live', 'Live Data');
+              if (manualTrigger) showToast('Google Sheets aṭangin data thar lak fel a ni!');
+            } else {
+              setSyncStatus('live', 'Live Connected');
+              if (manualTrigger) showToast('Google Sheets nen a inthlunzawm tawh e.');
+            }
+          })
+          .catch(function () {
+            setSyncStatus('offline', 'Offline Cache');
+            if (manualTrigger) showToast('Internet/Sheets connection a awm rih lo — Offline Cache hman a ni.');
+          });
+      }
+
+      /* THEME & COLOR HELPERS */
+      function hexToRgb(hex) {
+        var clean = String(hex || '#991b1b').replace('#', '');
+        if (clean.length === 3) {
+          clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        }
+        var num = parseInt(clean, 16);
+        if (isNaN(num)) return { r: 153, g: 27, b: 27 };
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function darkenHex(hex, factor) {
+        var rgb = hexToRgb(hex);
+        var r = Math.max(0, Math.min(255, Math.round(rgb.r * factor)));
+        var g = Math.max(0, Math.min(255, Math.round(rgb.g * factor)));
+        var b = Math.max(0, Math.min(255, Math.round(rgb.b * factor)));
+        return '#' + [r, g, b].map(function (v) {
+          var s = v.toString(16);
+          return s.length === 1 ? '0' + s : s;
+        }).join('');
+      }
+
+      function applyTheme() {
+        var t = state.data.theme;
+        var headerColor = t.headerColor || '#991b1b';
+        var headerDark = darkenHex(headerColor, 0.78);
+        var btnColor = t.syncBtnWithHeader ? headerColor : (t.btnColor || '#991b1b');
+        var btnDark = darkenHex(btnColor, 0.8);
+        var pageBg = t.bgColor || '#f1f5f9';
+        var img = (t.bgImage || '').trim();
+        var opacityPct = Math.min(98, Math.max(40, Number(t.overlayOpacity) || 82));
+
+        var rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--header-bg', headerColor);
+        rootStyle.setProperty('--header-bg-end', headerDark);
+        rootStyle.setProperty('--btn-bg', btnColor);
+        rootStyle.setProperty('--btn-hover', btnDark);
+        rootStyle.setProperty('--accent-color', btnColor);
+        rootStyle.setProperty('--page-bg', pageBg);
+
+        document.body.style.backgroundColor = pageBg;
+        var overlayEl = document.getElementById('bgOverlayLayer');
+        if (img) {
+          document.body.style.backgroundImage = 'url("' + img.replace(/"/g, '\\"') + '")';
+          var rgb = hexToRgb(pageBg);
+          overlayEl.style.backgroundColor = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (opacityPct / 100).toFixed(2) + ')';
+        } else {
+          document.body.style.backgroundImage = 'none';
+          overlayEl.style.backgroundColor = 'rgba(241, 245, 249, 0)';
+        }
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatINR(num) {
+        var n = Number(num) || 0;
+        return '₹' + n.toLocaleString('en-IN');
+      }
+
+      function formatDateDDMMYYYY(iso) {
+        if (!iso) return '-';
+        var parts = String(iso).split('-');
+        if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+        return iso;
+      }
+
+      function calcAge(dobStr) {
+        if (!dobStr) return 0;
+        var dob = new Date(dobStr);
+        if (isNaN(dob.getTime())) return 0;
+        var today = new Date();
+        var age = today.getFullYear() - dob.getFullYear();
+        var m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        return age < 0 ? 0 : age;
+      }
+
+      /* PERMANENTLY MASK AADHAAR PUBLICLY */
+      function maskAadhaarPublic(val) {
+        if (!val || val === '-') return '-';
+        var clean = String(val).replace(/\s+/g, '');
+        var last4 = clean.slice(-4);
+        return 'XXXX-XXXX-' + last4;
+      }
+
+      function getLivingResidents() {
+        var deceasedNames = {};
+        (state.data.mitthi || []).forEach(function (m) {
+          if (m.name) deceasedNames[m.name.trim().toLowerCase()] = true;
+        });
+        return (state.data.residents || []).filter(function (r) {
+          if (r.isDeceased) return false;
+          if (r.hming && deceasedNames[r.hming.trim().toLowerCase()]) return false;
+          return true;
+        });
+      }
+
+      /* RENDER HEADER & FOOTER */
+      function renderHeaderAndFooter() {
+        var logoBox = document.getElementById('headerLogoContainer');
+        var emblemColor = state.data.theme.headerColor || '#991b1b';
+        if (state.data.logoUrl) {
+          logoBox.innerHTML = '<img src="' + esc(state.data.logoUrl) + '" alt="YMA Logo" onerror="this.style.display=\'none\'" />';
+        } else {
+          logoBox.innerHTML =
+            '<svg viewBox="0 0 100 100" width="62" height="62" aria-label="YMA Emblem">' +
+              '<circle cx="50" cy="50" r="46" fill="' + esc(emblemColor) + '" stroke="#f59e0b" stroke-width="4"/>' +
+              '<polygon points="50,15 81,50 50,85 19,50" fill="none" stroke="#fde68a" stroke-width="3"/>' +
+              '<text x="50" y="47" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="sans-serif">Y.M.A.</text>' +
+              '<text x="50" y="63" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700" font-family="sans-serif">DINTHAR</text>' +
+            '</svg>';
+        }
+
+        if (state.data.motto) {
+          document.getElementById('headerMottoText').textContent = state.data.motto;
+        }
+        document.getElementById('footerTitle').textContent = state.data.footer.title;
+        document.getElementById('footerSub').textContent = state.data.footer.sub;
+        document.getElementById('footerContact').textContent = state.data.footer.contact;
+      }
+
+      /* RENDER HOME */
+      function renderHome() {
+        var res = getLivingResidents();
+        var houses = {};
+        res.forEach(function (r) { if (r.houseNo) houses[r.houseNo.trim().toUpperCase()] = true; });
+        var ymaMembers = res.filter(function (r) { return r.ymaMember === 'Aw'; });
+        var mitthi2026 = (state.data.mitthi || []).filter(function (m) { return String(m.deathDate || '').startsWith('2026'); });
+        var chhiatni2026 = (state.data.chhiatniFunds || [])
+          .filter(function (c) { return String(c.year) === '2026'; })
+          .reduce(function (acc, c) { return acc + (Number(c.amount) || 0); }, 0);
+
+        document.getElementById('homeStatsGrid').innerHTML =
+          '<div class="stat-box gold"><div class="stat-label">In Zat (Households)</div><div class="stat-value">' + Object.keys(houses).length + '</div><div class="stat-sub">Chawngbawla Section</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Mihring Zat</div><div class="stat-value">' + res.length + '</div><div class="stat-sub">Section chhunga cheng</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Y.M.A. Member Zat</div><div class="stat-value">' + ymaMembers.length + '</div><div class="stat-sub">Patron, Life &amp; Annual</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Chhiatni Fund (2026)</div><div class="stat-value">' + formatINR(chhiatni2026) + '</div><div class="stat-sub">Kum kallai sum hmuh</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Mitthi Kum Kallai (2026)</div><div class="stat-value">' + mitthi2026.length + '</div><div class="stat-sub">Kum 2026 chhinchhiahna</div></div>';
+
+        var nHtml = (state.data.notices || []).map(function (n) {
+          return '<div style="padding:12px; border:1px solid var(--border); border-radius:9px; margin-bottom:10px; background:#fafafa;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
+              '<strong style="color:var(--accent-color);">' + esc(n.title) + '</strong>' +
+              '<span class="badge badge-gold">' + esc(n.date) + '</span>' +
+            '</div>' +
+            '<p style="font-size:0.85rem; color:#334155;">' + esc(n.text) + '</p>' +
+          '</div>';
+        }).join('');
+        document.getElementById('homeNoticeList').innerHTML = nHtml || '<p style="color:var(--muted);">Thupuan a la awm lo.</p>';
+
+        var upcoming = (state.data.activities || []).filter(function (a) { return a.status === 'Neih Leh Tur'; });
+        var uHtml = upcoming.map(function (a) {
+          return '<div style="padding:12px; border:1px solid var(--border); border-radius:9px; margin-bottom:10px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px;"><strong>' + esc(a.title) + '</strong><span class="badge badge-blue">' + esc(a.date) + '</span></div>' +
+            '<p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">' + esc(a.desc) + '</p>' +
+          '</div>';
+        }).join('');
+        document.getElementById('homeUpcomingList').innerHTML = uHtml || '<p style="color:var(--muted);">Hmalakna lo awm tur tarlan a la awm lo.</p>';
+      }
+
+      /* RENDER SECTION PROFILE */
+      function renderSectionProfile() {
+        var res = getLivingResidents();
+        var houses = {};
+        var bialSet = {};
+        var maleCount = 0, femaleCount = 0;
+
+        res.forEach(function (r) {
+          if (r.houseNo) houses[r.houseNo.trim().toUpperCase()] = true;
+          if (r.bial) bialSet[r.bial.trim()] = true;
+          if (r.gender === 'Mipa') maleCount++; else femaleCount++;
+        });
+
+        document.getElementById('dashPopGrid').innerHTML =
+          '<div class="stat-box gold"><div class="stat-label">In Zat (Households)</div><div class="stat-value">' + Object.keys(houses).length + '</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Mihring Total</div><div class="stat-value">' + res.length + '</div></div>' +
+          '<div class="stat-box blue"><div class="stat-label">Mipa Zat</div><div class="stat-value">' + maleCount + '</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Hmeichhe Zat</div><div class="stat-value">' + femaleCount + '</div></div>';
+
+        var yma = res.filter(function (r) { return r.ymaMember === 'Aw'; });
+        var ymaMale = yma.filter(function (r) { return r.gender === 'Mipa'; }).length;
+        var ymaFemale = yma.filter(function (r) { return r.gender === 'Hmeichhia'; }).length;
+
+        document.getElementById('dashYmaTopGrid').innerHTML =
+          '<div class="stat-box green"><div class="stat-label">Total Y.M.A. Members</div><div class="stat-value">' + yma.length + '</div></div>' +
+          '<div class="stat-box blue"><div class="stat-label">Y.M.A. Mipa</div><div class="stat-value">' + ymaMale + '</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Y.M.A. Hmeichhia</div><div class="stat-value">' + ymaFemale + '</div></div>';
+
+        var cats = ['Patron Member', 'Life Member', 'Annual Member'];
+        document.getElementById('dashYmaCatBody').innerHTML = cats.map(function (c) {
+          var list = yma.filter(function (r) { return r.memberCategory === c; });
+          var m = list.filter(function (r) { return r.gender === 'Mipa'; }).length;
+          var f = list.filter(function (r) { return r.gender === 'Hmeichhia'; }).length;
+          return '<tr><td><strong>' + esc(c) + '</strong></td><td>' + m + '</td><td>' + f + '</td><td><strong>' + list.length + '</strong></td></tr>';
+        }).join('');
+
+        var ageRows = [
+          { label: 'Naupang (<18)', list: res.filter(function (r) { return calcAge(r.dob) < 18; }) },
+          { label: 'Puitling (18–69)', list: res.filter(function (r) { var a = calcAge(r.dob); return a >= 18 && a <= 69; }) },
+          { label: 'Puitling Zawng Zawng (18+)', list: res.filter(function (r) { return calcAge(r.dob) >= 18; }) },
+          { label: 'Kum Upa (70+)', list: res.filter(function (r) { return calcAge(r.dob) >= 70; }) }
+        ];
+
+        document.getElementById('dashAgeBody').innerHTML = ageRows.map(function (row) {
+          var m = row.list.filter(function (r) { return r.gender === 'Mipa'; }).length;
+          var f = row.list.filter(function (r) { return r.gender === 'Hmeichhia'; }).length;
+          return '<tr><td><strong>' + row.label + '</strong></td><td>' + m + '</td><td>' + f + '</td><td><strong>' + row.list.length + '</strong></td></tr>';
+        }).join('');
+
+        var kMap = {};
+        res.forEach(function (r) {
+          var k = r.kohhran || 'Tarlan loh';
+          if (!kMap[k]) kMap[k] = { m: 0, f: 0, t: 0 };
+          if (r.gender === 'Mipa') kMap[k].m++; else kMap[k].f++;
+          kMap[k].t++;
+        });
+        var kKeys = Object.keys(kMap);
+        document.getElementById('dashKohhranBody').innerHTML = kKeys.map(function (k) {
+          return '<tr><td><strong>' + esc(k) + '</strong></td><td>' + kMap[k].m + '</td><td>' + kMap[k].f + '</td><td><strong>' + kMap[k].t + '</strong></td></tr>';
+        }).join('');
+
+        // Populate filter dropdowns
+        var bSel = document.getElementById('resFilterBial');
+        var prevB = bSel.value;
+        bSel.innerHTML = '<option value="">Bial/Kawn (A Vek)</option>' +
+          Object.keys(bialSet).map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+        bSel.value = prevB;
+
+        var kSelect = document.getElementById('resFilterKohhran');
+        var prevK = kSelect.value;
+        kSelect.innerHTML = '<option value="">Kohhran (A Vek)</option>' +
+          kKeys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('');
+        kSelect.value = prevK;
+
+        var q = document.getElementById('resSearch').value.toLowerCase().trim();
+        var fBial = bSel.value;
+        var fGen = document.getElementById('resFilterGender').value;
+        var fKoh = kSelect.value;
+        var fYma = document.getElementById('resFilterYma').value;
+
+        var filtered = res.filter(function (r) {
+          if (fBial && (r.bial || '') !== fBial) return false;
+          if (fGen && (r.gender || '') !== fGen) return false;
+          if (fKoh && (r.kohhran || 'Tarlan loh') !== fKoh) return false;
+          if (fYma && r.ymaMember !== fYma) return false;
+          if (q) {
+            var hay = (r.hming + ' ' + r.houseNo + ' ' + r.bial + ' ' + r.phone + ' ' + r.epic + ' ' + r.kohhran).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('residentsTableBody').innerHTML = filtered.map(function (r, idx) {
+          var age = calcAge(r.dob);
+          var ymaBadge = r.ymaMember === 'Aw' ? '<span class="badge badge-green">Aw</span>' : '<span class="badge badge-gray">Aih</span>';
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(r.hming) + '</strong></td>' +
+            '<td>' + esc(r.gender) + '</td>' +
+            '<td>' + esc(formatDateDDMMYYYY(r.dob)) + '</td>' +
+            '<td>' + age + '</td>' +
+            '<td>' + esc(r.kohhran) + '</td>' +
+            '<td>' + esc(r.paHming) + '</td>' +
+            '<td>' + esc(r.nuHming) + '</td>' +
+            '<td><strong>' + esc(r.houseNo) + '</strong></td>' +
+            '<td>' + esc(r.bial) + '</td>' +
+            '<td>' + esc(r.phone) + '</td>' +
+            '<td style="font-family:monospace;">' + esc(maskAadhaarPublic(r.aadhaar)) + '</td>' +
+            '<td style="font-family:monospace;">' + esc(r.epic) + '</td>' +
+            '<td>' + ymaBadge + '</td>' +
+            '<td>' + (r.ymaMember === 'Aw' ? '<span class="badge badge-gold">' + esc(r.memberCategory) + '</span>' : '-') + '</td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="15" style="text-align:center; color:var(--muted);">Record hmuh a ni lo.</td></tr>';
+
+        // YMA Member List Sub-tab
+        var yq = document.getElementById('ymaSearch').value.toLowerCase().trim();
+        var yCat = document.getElementById('ymaFilterCat').value;
+        var yGen = document.getElementById('ymaFilterGender').value;
+
+        var filteredYma = yma.filter(function (r) {
+          if (yCat && r.memberCategory !== yCat) return false;
+          if (yGen && r.gender !== yGen) return false;
+          if (yq) {
+            var hay = (r.hming + ' ' + r.houseNo + ' ' + r.bial + ' ' + r.kohhran).toLowerCase();
+            if (hay.indexOf(yq) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('ymaSyncCountBadge').textContent = filteredYma.length + ' Members';
+        document.getElementById('ymaMembersTableBody').innerHTML = filteredYma.map(function (r, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(r.hming) + '</strong></td>' +
+            '<td>' + esc(r.gender) + '</td>' +
+            '<td>' + calcAge(r.dob) + '</td>' +
+            '<td>' + esc(r.kohhran) + '</td>' +
+            '<td><strong>' + esc(r.houseNo) + '</strong></td>' +
+            '<td>' + esc(r.bial) + '</td>' +
+            '<td>' + esc(r.phone) + '</td>' +
+            '<td><span class="badge badge-gold">' + esc(r.memberCategory) + '</span></td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">Y.M.A. Member hmuh a ni lo.</td></tr>';
+      }
+
+      /* RENDER MITTHI CHHINCHHIAHNA */
+      function renderMitthi() {
+        var all = state.data.mitthi || [];
+        var list2026 = all.filter(function (m) { return String(m.deathDate || '').startsWith('2026'); });
+        var m2026Male = list2026.filter(function (m) { return m.gender === 'Mipa'; }).length;
+        var m2026Female = list2026.filter(function (m) { return m.gender === 'Hmeichhia'; }).length;
+        var ruangChhuak2026 = list2026.filter(function (m) { return m.ruangChhuak === 'Aw'; }).length;
+
+        document.getElementById('mitthiStatsGrid').innerHTML =
+          '<div class="stat-box"><div class="stat-label">Kum 2026 Mitthi Total</div><div class="stat-value">' + list2026.length + '</div><div class="stat-sub">Mipa: ' + m2026Male + ' • Hmeichhia: ' + m2026Female + '</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Ruang Chhuak Zat</div><div class="stat-value">' + ruangChhuak2026 + '</div><div class="stat-sub">Kum 2026 hmun danga phurh chhuah</div></div>' +
+          '<div class="stat-box blue"><div class="stat-label">Mipa / Hmeichhia (2026)</div><div class="stat-value">' + m2026Male + ' / ' + m2026Female + '</div><div class="stat-sub">Kum kallai chhinchhiahna</div></div>' +
+          '<div class="stat-box green"><div class="stat-label">Total Recorded Mitthi</div><div class="stat-value">' + all.length + '</div><div class="stat-sub">Kum zawng zawng belhkhawm</div></div>';
+
+        var yr = document.getElementById('mitthiYearFilter').value;
+        var q = document.getElementById('mitthiSearch').value.toLowerCase().trim();
+
+        var filtered = all.filter(function (m) {
+          if (yr !== 'ALL' && !String(m.deathDate || '').startsWith(yr)) return false;
+          if (q) {
+            var hay = (m.name + ' ' + m.kohhran + ' ' + m.houseNo + ' ' + m.bial + ' ' + m.remark).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('mitthiTableBody').innerHTML = filtered.map(function (m, idx) {
+          var rcBadge = m.ruangChhuak === 'Aw'
+            ? '<span class="badge badge-danger">Aw</span> ' + esc(m.remark || '')
+            : '<span class="badge badge-gray">Aih</span> ' + esc(m.remark || '');
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(m.name) + '</strong></td>' +
+            '<td>' + esc(m.gender) + '</td>' +
+            '<td>' + esc(m.age) + '</td>' +
+            '<td>' + esc(m.kohhran) + '</td>' +
+            '<td>' + esc(m.houseNo) + '</td>' +
+            '<td>' + esc(m.bial) + '</td>' +
+            '<td><strong>' + esc(formatDateDDMMYYYY(m.deathDate)) + '</strong></td>' +
+            '<td><span class="badge badge-blue">' + esc(m.deathTime) + '</span></td>' +
+            '<td>' + rcBadge + '</td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="10" style="text-align:center; color:var(--muted);">Mitthi record hmuh a ni lo.</td></tr>';
+      }
+
+      /* RENDER CHHIATNI FUND */
+      function renderChhiatni() {
+        var years = (state.data.chhiatniYears || ['2024', '2025', '2026']).slice().sort().reverse();
+        if (years.indexOf(state.selectedChhiatniYear) === -1 && years.length > 0) {
+          state.selectedChhiatniYear = years[0];
+        }
+
+        var overallSum = (state.data.chhiatniFunds || []).reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+        document.getElementById('chhiatniOverallBadge').textContent = 'Overall Total: ' + formatINR(overallSum);
+
+        var ySel = document.getElementById('chhiatniYearSelect');
+        ySel.innerHTML = years.map(function (y) {
+          return '<option value="' + esc(y) + '"' + (String(y) === String(state.selectedChhiatniYear) ? ' selected' : '') + '>Kum ' + esc(y) + '</option>';
+        }).join('');
+
+        document.getElementById('chhiatniYearCards').innerHTML = years.map(function (y) {
+          var yItems = (state.data.chhiatniFunds || []).filter(function (c) { return String(c.year) === String(y); });
+          var ySum = yItems.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+          var isAct = String(y) === String(state.selectedChhiatniYear);
+          return '<div class="year-card ' + (isAct ? 'active' : '') + '" data-select-year="' + esc(y) + '">' +
+            '<div class="stat-label">Chhiatni Fund • Kum ' + esc(y) + '</div>' +
+            '<div class="stat-value" style="font-size:1.45rem;">' + formatINR(ySum) + '</div>' +
+            '<div class="stat-sub">' + yItems.length + ' thawhtu zat</div>' +
+          '</div>';
+        }).join('');
+
+        var yearList = (state.data.chhiatniFunds || []).filter(function (c) {
+          return String(c.year) === String(state.selectedChhiatniYear);
+        });
+
+        var bialSet = {};
+        yearList.forEach(function (c) { if (c.bial) bialSet[c.bial] = true; });
+        var bSel = document.getElementById('chhiatniBialFilter');
+        var prevB = bSel.value;
+        bSel.innerHTML = '<option value="">Bial (A Vek)</option>' +
+          Object.keys(bialSet).map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+        bSel.value = prevB;
+
+        var q = document.getElementById('chhiatniSearch').value.toLowerCase().trim();
+        var fBial = bSel.value;
+
+        var filtered = yearList.filter(function (c) {
+          if (fBial && c.bial !== fBial) return false;
+          if (q) {
+            var hay = (c.hming + ' ' + c.houseNo + ' ' + c.bial + ' ' + c.tulDang).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var totalSum = filtered.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+        document.getElementById('chhiatniTableHeading').textContent = 'Chhiatni Fund (Kum ' + state.selectedChhiatniYear + ')';
+        document.getElementById('chhiatniTotalBadge').textContent = 'Sum Hmuh Belhkhawm: ' + formatINR(totalSum);
+        document.getElementById('chhiatniFooterSum').textContent = formatINR(totalSum);
+
+        document.getElementById('chhiatniTableBody').innerHTML = filtered.map(function (c, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(c.hming) + '</strong></td>' +
+            '<td>' + esc(c.houseNo) + '</td>' +
+            '<td>' + esc(c.bial) + '</td>' +
+            '<td><strong style="color:var(--success);">' + formatINR(c.amount) + '</strong></td>' +
+            '<td>' + esc(c.tulDang) + '</td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Kum ' + esc(state.selectedChhiatniYear) + ' atan Chhiatni Fund record a la awm lo.</td></tr>';
+      }
+
+      /* RENDER HRUAITUTE (ONLY Leader, Asst. Leader, Secretary, Asst. Secretary, Treasurer, Fin. Secretary + Committee Members) */
+      function renderHruaitute() {
+        document.getElementById('currentLeadersCards').innerHTML = (state.data.leaders || []).map(function (l) {
+          return '<div class="leader-card">' +
+            '<div class="leader-role">' + esc(l.nihna) + '</div>' +
+            '<div class="leader-name">' + esc(l.hming) + '</div>' +
+            '<div class="leader-meta">Phone: <strong>' + esc(l.phone) + '</strong> • ' + esc(l.bial) + '</div>' +
+          '</div>';
+        }).join('');
+
+        var cmList = state.data.committeeMembers || [];
+        var cmCard = document.getElementById('committeeMembersCard');
+        if (cmList.length > 0) {
+          cmCard.style.display = 'block';
+          document.getElementById('committeeMembersGrid').innerHTML = cmList.map(function (c) {
+            return '<div style="padding:12px; border:1px solid var(--border); border-radius:9px; background:#fafafa;">' +
+              '<strong style="display:block; color:var(--text);">' + esc(c.hming) + '</strong>' +
+              '<span style="font-size:0.8rem; color:var(--muted);">' + esc(c.bial) + ' • ' + esc(c.phone || '-') + '</span>' +
+            '</div>';
+          }).join('');
+        } else {
+          cmCard.style.display = 'none';
+        }
+
+        document.getElementById('pastLeadersBody').innerHTML = (state.data.pastLeaders || []).map(function (p) {
+          return '<tr>' +
+            '<td><strong>' + esc(p.year) + '</strong></td>' +
+            '<td>' + esc(p.leader) + '</td>' +
+            '<td>' + esc(p.asstLeader) + '</td>' +
+            '<td>' + esc(p.secretary) + '</td>' +
+            '<td>' + esc(p.asstSecretary || '-') + '</td>' +
+            '<td>' + esc(p.treasurer) + '</td>' +
+            '<td>' + esc(p.finSecretary || '-') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      /* RENDER HMALAKNA & SPORTS */
+      function renderHmalakna() {
+        document.getElementById('activitiesBody').innerHTML = (state.data.activities || []).map(function (a) {
+          var badge = a.status === 'Neih Leh Tur'
+            ? '<span class="badge badge-blue">Neih Leh Tur</span>'
+            : '<span class="badge badge-green">Lo Neih Tawh</span>';
+          return '<tr>' +
+            '<td><strong>' + esc(a.date) + '</strong></td>' +
+            '<td><strong>' + esc(a.title) + '</strong></td>' +
+            '<td>' + badge + '</td>' +
+            '<td>' + esc(a.desc) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('sportsBody').innerHTML = (state.data.sports || []).map(function (s) {
+          return '<tr>' +
+            '<td><strong>' + esc(s.year) + '</strong></td>' +
+            '<td>' + esc(s.event) + '</td>' +
+            '<td><span class="badge badge-gold">' + esc(s.achievement) + '</span></td>' +
+            '<td>' + esc(s.remark) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      /* RENDER BUNGRUA & CALCULATOR */
+      function renderBungrua() {
+        var assets = state.data.assets || [];
+        var sel = document.getElementById('calcAssetSelect');
+        var prev = sel.value;
+        sel.innerHTML = assets.map(function (a) {
+          return '<option value="' + a.id + '">' + esc(a.name) + ' (' + formatINR(a.rate) + '/ni)</option>';
+        }).join('');
+        if (prev) sel.value = prev;
+        updateRentalCalc();
+
+        document.getElementById('assetsBody').innerHTML = assets.map(function (a, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(a.name) + '</strong></td>' +
+            '<td>' + esc(a.qty) + '</td>' +
+            '<td><strong style="color:var(--success);">' + formatINR(a.rate) + '</strong></td>' +
+            '<td>' + esc(a.contact) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function updateRentalCalc() {
+        var id = Number(document.getElementById('calcAssetSelect').value);
+        var qty = Math.max(0, Number(document.getElementById('calcQty').value) || 0);
+        var days = Math.max(0, Number(document.getElementById('calcDays').value) || 0);
+        var asset = (state.data.assets || []).find(function (a) { return a.id === id; });
+        var total = asset ? asset.rate * qty * days : 0;
+        document.getElementById('calcResult').textContent = formatINR(total);
+      }
+
+      /* RENDER SUM DINHMUN */
+      function renderFinance() {
+        var inc = 0, exp = 0;
+        (state.data.finance || []).forEach(function (f) {
+          inc += Number(f.income) || 0;
+          exp += Number(f.expense) || 0;
+        });
+        var bal = inc - exp;
+
+        document.getElementById('financeSummaryGrid').innerHTML =
+          '<div class="stat-box green"><div class="stat-label">Sum Luhna Belhkhawm</div><div class="stat-value">' + formatINR(inc) + '</div></div>' +
+          '<div class="stat-box"><div class="stat-label">Sum Hmanna Belhkhawm</div><div class="stat-value">' + formatINR(exp) + '</div></div>' +
+          '<div class="stat-box gold"><div class="stat-label">Tunlai Balance</div><div class="stat-value">' + formatINR(bal) + '</div></div>';
+
+        document.getElementById('financeBody').innerHTML = (state.data.finance || []).map(function (f) {
+          return '<tr>' +
+            '<td>' + esc(f.date) + '</td>' +
+            '<td><strong>' + esc(f.particulars) + '</strong></td>' +
+            '<td style="color:var(--success); font-weight:700;">' + (f.income ? formatINR(f.income) : '-') + '</td>' +
+            '<td style="color:var(--danger); font-weight:700;">' + (f.expense ? formatINR(f.expense) : '-') + '</td>' +
+            '<td>' + esc(f.remark) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      /* RENDER DAN & GALLERY */
+      function renderDanAndGallery() {
+        document.getElementById('rulesContent').textContent = state.data.rules || '';
+
+        document.getElementById('albumLinksGrid').innerHTML = (state.data.albums || []).map(function (al) {
+          return '<div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:#fafafa;">' +
+            '<strong style="color:var(--accent-color); display:block; margin-bottom:4px;">' + esc(al.title) + '</strong>' +
+            '<p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">' + esc(al.desc) + '</p>' +
+            '<a href="' + esc(al.url) + '" target="_blank" rel="noopener" class="btn btn-crimson btn-sm">Album Hawng</a>' +
+          '</div>';
+        }).join('');
+
+        var catFilter = document.getElementById('galleryCatFilter').value;
+        var photos = (state.data.photos || []).filter(function (p) {
+          if (catFilter && (p.category || '') !== catFilter) return false;
+          return true;
+        });
+
+        document.getElementById('photoGalleryGrid').innerHTML = photos.map(function (p) {
+          return '<div class="photo-card">' +
+            '<img src="' + esc(p.url) + '" alt="' + esc(p.title) + '" data-lightbox-url="' + esc(p.url) + '" data-lightbox-title="' + esc(p.title) + '" onerror="this.src=\'https://placehold.co/600x400/991b1b/fde68a?text=YMA+Photo\'" />' +
+            '<div class="photo-meta">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">' +
+                '<strong style="font-size:0.9rem;">' + esc(p.title) + '</strong>' +
+                (p.category ? '<span class="badge badge-gold">' + esc(p.category) + '</span>' : '') +
+              '</div>' +
+              '<span style="font-size:0.78rem; color:var(--muted);">' + esc(p.date) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('') || '<p style="color:var(--muted);">Thlalak hmuh a ni lo.</p>';
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeaderAndFooter();
+        renderHome();
+        renderSectionProfile();
+        renderMitthi();
+        renderChhiatni();
+        renderHruaitute();
+        renderHmalakna();
+        renderBungrua();
+        renderFinance();
+        renderDanAndGallery();
+      }
+
+      /* TAB & SUB-TAB NAVIGATION */
+      function activateTab(tabId) {
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === tabId);
+        });
+      }
+
+      document.getElementById('mainNav').addEventListener('click', function (e) {
+        var btn = e.target.closest('.nav-tab');
+        if (!btn) return;
+        activateTab(btn.getAttribute('data-tab'));
+      });
+
+      document.getElementById('profileSubTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('.sub-tab-btn');
+        if (!btn) return;
+        var subId = btn.getAttribute('data-sub');
+        document.querySelectorAll('.sub-tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        document.querySelectorAll('.sub-panel').forEach(function (p) {
+          p.classList.toggle('active', p.id === subId);
+        });
+      });
+
+      /* DELEGATED CLICK LISTENERS */
+      document.addEventListener('click', function (e) {
+        var jump = e.target.closest('[data-jump]');
+        if (jump) {
+          activateTab(jump.getAttribute('data-jump'));
+          return;
+        }
+
+        var yCard = e.target.closest('[data-select-year]');
+        if (yCard) {
+          state.selectedChhiatniYear = yCard.getAttribute('data-select-year');
+          renderChhiatni();
+          return;
+        }
+
+        var lbImg = e.target.closest('[data-lightbox-url]');
+        if (lbImg) {
+          document.getElementById('lightboxImg').src = lbImg.getAttribute('data-lightbox-url');
+          document.getElementById('lightboxTitle').textContent = lbImg.getAttribute('data-lightbox-title');
+          document.getElementById('lightboxModal').classList.add('open');
+        }
+      });
+
+      document.getElementById('btnCloseLightbox').addEventListener('click', function () {
+        document.getElementById('lightboxModal').classList.remove('open');
+      });
+
+      document.getElementById('lightboxModal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      /* SEARCH, FILTER & CALCULATOR LISTENERS */
+      ['resSearch', 'resFilterBial', 'resFilterGender', 'resFilterKohhran', 'resFilterYma', 'ymaSearch', 'ymaFilterCat', 'ymaFilterGender'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderSectionProfile);
+        document.getElementById(id).addEventListener('change', renderSectionProfile);
+      });
+
+      ['mitthiSearch', 'mitthiYearFilter'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderMitthi);
+        document.getElementById(id).addEventListener('change', renderMitthi);
+      });
+
+      ['chhiatniSearch', 'chhiatniBialFilter'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderChhiatni);
+        document.getElementById(id).addEventListener('change', renderChhiatni);
+      });
+
+      document.getElementById('chhiatniYearSelect').addEventListener('change', function () {
+        state.selectedChhiatniYear = this.value;
+        renderChhiatni();
+      });
+
+      document.getElementById('galleryCatFilter').addEventListener('change', renderDanAndGallery);
+
+      ['calcAssetSelect', 'calcQty', 'calcDays'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updateRentalCalc);
+        document.getElementById(id).addEventListener('change', updateRentalCalc);
+      });
+
+      /* CSV DOWNLOAD HELPERS */
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btnExportResCsv').addEventListener('click', function () {
+        var res = getLivingResidents();
+        var rows = [['Sl.No', 'Hming', 'Mipa/Hmeichhia', 'Pianni', 'Kum', 'Kohhran', 'Pa Hming', 'Nu Hming', 'House No', 'Bial/Kawn', 'Phone', 'Aadhaar (Masked)', 'EPIC', 'YMA Member', 'Category']];
+        res.forEach(function (r, i) {
+          rows.push([i + 1, r.hming, r.gender, formatDateDDMMYYYY(r.dob), calcAge(r.dob), r.kohhran, r.paHming, r.nuHming, r.houseNo, r.bial, r.phone, maskAadhaarPublic(r.aadhaar), r.epic, r.ymaMember, r.memberCategory]);
+        });
+        var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        downloadFile('Chawngbawla_Section_Mihring_List.csv', csv, 'text/csv;charset=utf-8;');
+      });
+
+      document.getElementById('btnExportYmaCsv').addEventListener('click', function () {
+        var yma = getLivingResidents().filter(function (r) { return r.ymaMember === 'Aw'; });
+        var rows = [['Sl.No', 'Hming', 'Mipa/Hmeichhia', 'Kum', 'Kohhran', 'House No', 'Bial/Kawn', 'Phone', 'Member Category']];
+        yma.forEach(function (r, i) {
+          rows.push([i + 1, r.hming, r.gender, calcAge(r.dob), r.kohhran, r.houseNo, r.bial, r.phone, r.memberCategory]);
+        });
+        var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        downloadFile('Chawngbawla_Section_YMA_Members.csv', csv, 'text/csv;charset=utf-8;');
+      });
+
+      document.getElementById('btnExportChhiatniCsv').addEventListener('click', function () {
+        var yr = state.selectedChhiatniYear;
+        var list = (state.data.chhiatniFunds || []).filter(function (c) { return String(c.year) === String(yr); });
+        var rows = [['Sl.No', 'Kum', 'Hming', 'House No', 'Bial', 'Thawh Zat (INR)', 'Tul Dang']];
+        list.forEach(function (c, i) {
+          rows.push([i + 1, c.year, c.hming, c.houseNo, c.bial, c.amount, c.tulDang]);
+        });
+        var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        downloadFile('Chhiatni_Fund_' + yr + '.csv', csv, 'text/csv;charset=utf-8;');
+      });
+
+      document.getElementById('btnManualRefresh').addEventListener('click', function () {
+        fetchLiveFromGoogleSheets(true);
+      });
+
+      renderAll();
+      fetchLiveFromGoogleSheets(false);
+      setInterval(function () { fetchLiveFromGoogleSheets(false); }, 60000);
+    })();
+  </script>
+</body>
+</html>
