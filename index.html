@@ -445,6 +445,13 @@
         <button type="button" id="btnCloseDiag" class="px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">&times;</button>
       </div>
       <div id="diagBody" class="text-xs text-slate-700 space-y-2"></div>
+      <div class="pt-2 border-t border-slate-200 space-y-1.5">
+        <label for="pubScriptUrlInput" class="block text-[11px] font-bold text-slate-600">Google Apps Script Web App URL (<code class="text-teal-700">.../exec</code>)</label>
+        <div class="flex gap-1.5">
+          <input type="url" id="pubScriptUrlInput" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-mono bg-slate-50" />
+          <button type="button" id="btnPubSaveUrl" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold shrink-0">Save URL</button>
+        </div>
+      </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button type="button" id="btnDiagSyncNow" class="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">&#8635; Sync Thar Tunah</button>
         <button type="button" id="btnDiagClose2" class="px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">Close</button>
@@ -472,7 +479,8 @@
     (function () {
       'use strict';
 
-      var GAS_URL = 'https://script.google.com/macros/s/AKfycbwhzAmdalou58_HYQJ-U4428RV52feGmuSi50q8tBFJ7SLVFDgiOyQ5xGTt2rnFm-BH/exec';
+      var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxmqZai1cK20BX2YoBtRnaZxzASXOFwwSue6rVLwEwsothiahwe0UDJz0n1_asm68fj9w/exec';
+      var SCRIPT_URL_KEY = 'dyma_chawngbawla_script_url';
       var STORE_KEY = 'dyma_chawngbawla_state_v1';
 
       // Safe localStorage wrapper with in-memory fallback
@@ -484,6 +492,14 @@
       function lsSet(k, v) {
         memStore[k] = v;
         try { window.localStorage.setItem(k, v); } catch (e) {}
+      }
+
+      function getGasUrl() {
+        var custom = lsGet(SCRIPT_URL_KEY);
+        if (custom && /^https:\/\/script\.google\.com\/.+\/exec$/i.test(String(custom).trim())) {
+          return String(custom).trim();
+        }
+        return DEFAULT_GAS_URL;
       }
 
       var DEFAULT_STATE = {
@@ -882,6 +898,7 @@
         btn.disabled = true;
         setSyncBadge('Syncing...', 'bg-sky-400 animate-pulse');
         syncMeta.errorMsg = '';
+        var activeUrl = getGasUrl();
 
         function attemptFetch(url) {
           return fetch(url, { method: 'GET', redirect: 'follow' }).then(function (res) {
@@ -890,8 +907,8 @@
           });
         }
 
-        attemptFetch(GAS_URL + '?t=' + Date.now())
-          .catch(function () { return attemptFetch(GAS_URL); })
+        attemptFetch(activeUrl + (activeUrl.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now())
+          .catch(function () { return attemptFetch(activeUrl); })
           .then(function (txt) {
             var trimmed = String(txt || '').trim();
             if (trimmed.charAt(0) === '<') {
@@ -1580,9 +1597,10 @@
           ? '<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 font-bold">⚠ ' + esc(syncMeta.errorMsg) + '</div>'
           : '';
         var emptyBox = syncMeta.isEmptySheet
-          ? '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">&#9432; Google Sheet Cell A1 a la ruak rih — Admin Portal aṭangin Save &amp; Publish i hmeh rualin data thar a rawn lut nghal ang.</div>'
+          ? '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">&#9432; Google Sheet a la ruak rih — Admin Portal aṭangin Save &amp; Publish i hmeh rualin data thar a rawn lut nghal ang.</div>'
           : '';
 
+        document.getElementById('pubScriptUrlInput').value = getGasUrl();
         document.getElementById('diagBody').innerHTML =
           '<div class="flex justify-between py-1 border-b"><span>Sync Status:</span><strong>' + esc(syncMeta.status) + '</strong></div>' +
           '<div class="flex justify-between py-1 border-b"><span>Sync Hnuhnung Ber:</span><strong>' + esc(syncMeta.lastSyncTime) + '</strong></div>' +
@@ -1644,6 +1662,16 @@
         // Manual Sync & Diagnostic Modal
         document.getElementById('btnSyncNow').addEventListener('click', function () { syncFromGoogleSheets(true); });
         document.getElementById('btnSyncBadge').addEventListener('click', openDiagModal);
+        document.getElementById('btnPubSaveUrl').addEventListener('click', function () {
+          var u = (document.getElementById('pubScriptUrlInput').value || '').trim();
+          if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(u)) {
+            toast('URL dik lo: /exec in a tawp tur a ni.');
+            return;
+          }
+          lsSet(SCRIPT_URL_KEY, u);
+          toast('✓ Web App URL save fel a ni!');
+          syncFromGoogleSheets(true);
+        });
         document.getElementById('btnCloseDiag').addEventListener('click', function () { document.getElementById('diagModal').classList.add('hidden'); });
         document.getElementById('btnDiagClose2').addEventListener('click', function () { document.getElementById('diagModal').classList.add('hidden'); });
         document.getElementById('btnDiagSyncNow').addEventListener('click', function () {
