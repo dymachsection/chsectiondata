@@ -51,7 +51,7 @@
       transition: background 0.2s ease;
     }
 
-    /* LOGIN SCREEN */
+    /* LOGIN SCREEN (ZERO PIN HINTS) */
     #loginScreen {
       position: relative;
       z-index: 20;
@@ -124,7 +124,7 @@
     }
 
     .sticky-inner {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -152,6 +152,8 @@
     .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     .pill.dirty { background: #451a03; border-color: var(--gold); color: #fde68a; }
     .pill.dirty .pill-dot { background: var(--gold); }
+    .pill.err { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+    .pill.err .pill-dot { background: #ef4444; }
 
     .meter-box {
       min-width: 195px;
@@ -176,15 +178,34 @@
     .meter-fill.warn { background: var(--gold); }
     .meter-fill.danger { background: #ef4444; }
 
-    .storage-warn {
+    /* VERIFICATION & STORAGE BANNERS */
+    .verify-banner {
       display: none;
-      background: #fef2f2;
-      color: #991b1b;
-      border-bottom: 2px solid #ef4444;
-      padding: 8px 14px;
-      text-align: center;
+      padding: 9px 14px;
       font-size: 0.82rem;
       font-weight: 700;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .verify-banner.ok {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border-bottom-color: #10b981;
+    }
+    .verify-banner.warn {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom-color: #ef4444;
+    }
+    .verify-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .admin-hdr {
@@ -194,7 +215,7 @@
     }
 
     .admin-hdr-inner {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 13px 16px;
       display: flex;
@@ -223,7 +244,7 @@
 
     .nav-bar { background: rgba(0, 0, 0, 0.25); border-top: 1px solid rgba(255, 255, 255, 0.14); }
     .nav-inner {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: 7px 14px;
       display: flex;
@@ -245,7 +266,7 @@
     .nav-tab.active { background: var(--gold); color: #1c1300; }
 
     .main {
-      max-width: 1360px;
+      max-width: 1380px;
       width: 100%;
       margin: 18px auto;
       padding: 0 14px 40px;
@@ -294,7 +315,7 @@
     .stat.blue { border-left-color: var(--info); }
     .stat.danger { border-left-color: var(--danger); }
     .stat-lbl { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-    .stat-val { font-size: 1.45rem; font-weight: 800; margin: 3px 0; }
+    .stat-val { font-size: 1.42rem; font-weight: 800; margin: 3px 0; }
     .stat-sub { font-size: 0.74rem; color: var(--muted); }
 
     .btn {
@@ -470,6 +491,18 @@
     .gal-card img { width: 100%; height: 155px; object-fit: cover; cursor: pointer; background: #e2e8f0; }
     .gal-body { padding: 9px 11px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
 
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 9px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
     .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; border-radius: 13px; width: 100%; max-width: 460px; padding: 20px; border-top: 4px solid var(--gold); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); }
@@ -534,17 +567,22 @@
             </div>
             <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
           </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnOptimizeImgs" style="display:none; background:#fef2f2; color:#991b1b; border-color:#ef4444;">&#9889; Optimize Images</button>
         </div>
         <div class="sticky-group">
           <button type="button" class="btn btn-gold btn-sm" id="btnPublish">&#9729; Save &amp; Publish Live</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnVerifyNow">&#10003; Verify Sync Tunah</button>
           <button type="button" class="btn btn-dark btn-sm" id="btnRefresh">&#8635; Fetch Latest</button>
           <button type="button" class="btn btn-danger btn-sm" id="btnLogout">Logout</button>
         </div>
       </div>
     </div>
 
-    <div class="storage-warn" id="storageWarn">
-      &#9888; Hriattirna: Google Sheets Cell A1 capacity (50,000 chars) a hnai tawh lutuk! Thlalak lian paih la, link hmang zawk rawh.
+    <div class="verify-banner" id="verifyBanner">
+      <div class="verify-inner">
+        <span id="verifyBannerText"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseVerifyBanner" style="padding:2px 8px; font-size:0.72rem;">&times;</button>
+      </div>
     </div>
 
     <header class="admin-hdr">
@@ -664,7 +702,10 @@
               <label for="inpApiUrl">Apps Script URL Override (Optional)</label>
               <input type="url" id="inpApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btnSaveFooter">Save Settings</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSaveFooter">Save Settings</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnToggleGasHelper">&#128196; Code.gs Setup Helper</button>
+            </div>
           </div>
 
           <div class="card">
@@ -695,6 +736,36 @@
               </label>
             </div>
           </div>
+        </div>
+
+        <div class="card" id="gasHelperCard" style="display:none;">
+          <div class="card-hdr">
+            <h3 class="card-title">Google Apps Script (Code.gs) Setup Helper</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyGasCode">Copy Code.gs</button>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted);">Google Sheets &rarr; Extensions &rarr; Apps Script chhungah he code hi dah la, Deploy &rarr; Web app (Execute as: Me, Who has access: Anyone) in publish rawh:</p>
+          <pre class="code-box" id="gasCodePre">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var raw = sheet.getRange("A1").getValue() || "{}";
+  return ContentService.createTextOutput(String(raw)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var body = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    if (body.length > 50000) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Exceeds 50,000 chars" })).setMimeType(ContentService.MimeType.JSON);
+    }
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    sheet.getRange("A1").setValue(body);
+    SpreadsheetApp.flush();
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, length: body.length })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
         </div>
       </section>
 
@@ -732,6 +803,7 @@
                 </select>
               </div>
               <div class="fg"><label for="resKohhran">Kohhran</label><input type="text" id="resKohhran" placeholder="Presbyterian / Baptist / etc." /></div>
+              <div class="fg"><label for="resPhone">Phone No.</label><input type="text" id="resPhone" placeholder="98623-00000" /></div>
               <div class="fg"><label for="resEpic">EPIC ID</label><input type="text" id="resEpic" placeholder="MIZ/01/015/000000" /></div>
               <div class="fg"><label for="resAadhaar">Aadhaar</label><input type="text" id="resAadhaar" placeholder="XXXX-XXXX-0000" /></div>
               <div class="fg">
@@ -778,7 +850,7 @@
               <thead>
                 <tr>
                   <th>Sl.</th><th>Hming</th><th>Pa / Nu</th><th>Kum</th><th>M/H</th><th>House No.</th>
-                  <th>Bial</th><th>Kohhran</th><th>EPIC ID</th><th>Aadhaar</th><th>Y.M.A. Category</th><th>Action</th>
+                  <th>Bial</th><th>Kohhran</th><th>Phone</th><th>EPIC ID</th><th>Aadhaar (Masked)</th><th>Y.M.A. Category</th><th>Action</th>
                 </tr>
               </thead>
               <tbody id="resTbody"></tbody>
@@ -805,7 +877,7 @@
                 <label for="mName">Hming (Section Profile aṭanga thlan emaw ziah chawp) *</label>
                 <div class="link-input-wrap">
                   <input type="text" id="mName" autocomplete="off" placeholder="Hming chhu lut la Section Profile aṭangin thlang rawh (emaw ziak chawp rawh)..." required />
-                  <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileList">&#9662; Section Profile</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileList">&#9662; Section Profile aṭanga thlan</button>
                 </div>
                 <div class="profile-dropdown" id="mProfileDropdown"></div>
                 <div class="link-status-bar" id="mLinkStatus">
@@ -937,12 +1009,12 @@
               <div class="fg">
                 <label for="ldrRole">Nihna *</label>
                 <select id="ldrRole" required>
-                  <option value="Section Leader">Section Leader</option>
-                  <option value="Assistant Leader">Assistant Leader</option>
+                  <option value="Leader">Leader</option>
+                  <option value="Asst. Leader">Asst. Leader</option>
                   <option value="Secretary">Secretary</option>
-                  <option value="Assistant Secretary">Assistant Secretary</option>
+                  <option value="Asst. Secretary">Asst. Secretary</option>
                   <option value="Treasurer">Treasurer</option>
-                  <option value="Financial Secretary">Financial Secretary</option>
+                  <option value="Fin. Secretary">Fin. Secretary</option>
                   <option value="Committee Member">Committee Member</option>
                 </select>
               </div>
@@ -1240,24 +1312,16 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    window.onerror = function (msg) {
-      var errEl = document.getElementById('loginErr');
-      if (errEl) {
-        errEl.style.display = 'block';
-        errEl.textContent = 'System Notice: ' + msg;
-      }
-      return false;
-    };
-
     (function () {
       'use strict';
 
       var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwhzAmdalou58_HYQJ-U4428RV52feGmuSi50q8tBFJ7SLVFDgiOyQ5xGTt2rnFm-BH/exec';
-      var STORE_KEY = 'chawngbawla_yma_data_v1';
-      var AUTH_KEY = 'chawngbawla_yma_authed_v1';
+      var STORE_KEY = 'dyma_chawngbawla_state_v1';
+      var LEGACY_KEYS = ['chawngbawla_yma_data_v1', 'dyma_chawngbawla_data'];
+      var AUTH_KEY = 'dyma_chawngbawla_authed_v1';
       var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-      // 1. SAFE IN-MEMORY + STORAGE WRAPPERS (NEVER THROWS SECURITYERROR)
+      // Safe in-memory + localStorage/sessionStorage wrappers
       var memStore = {};
       function lsGet(k) {
         try {
@@ -1288,10 +1352,12 @@
         try { window.sessionStorage.removeItem(k); } catch (e) {}
       }
 
-      // 2. DEFAULT STATE (MASKED PLACEHOLDERS ONLY)
+      // Default Fallback State (Masked IDs only, zero real digits)
       var DEFAULT_STATE = {
         adminPin: '2026',
         apiUrl: '',
+        lastUpdated: new Date().toISOString(),
+        syncId: 1,
         settings: {
           adminPin: '2026',
           branchName: 'Dinthar Branch Y.M.A.',
@@ -1308,9 +1374,9 @@
           bgOpacity: 0.88
         },
         profiles: [
-          { id: 101, name: 'Pu Lalhmangaiha', parent: 'Pu R. Thangkhuma (L)', dob: '1978-04-12', age: 48, gender: 'Mipa', houseNo: 'CB-01', bial: 'Bial 1-na', kohhran: 'Presbyterian', epicId: 'MIZ/01/015/000101', aadhaar: 'XXXX-XXXX-0001', ymaCategory: 'Life Member' },
-          { id: 102, name: 'Pi Zothanpuii', parent: 'Pu H. Lalthanzuala', dob: '1981-08-20', age: 45, gender: 'Hmeichhia', houseNo: 'CB-01', bial: 'Bial 1-na', kohhran: 'Presbyterian', epicId: 'MIZ/01/015/000102', aadhaar: 'XXXX-XXXX-0002', ymaCategory: 'Member pangngai' },
-          { id: 103, name: 'Pu K. Lalthlamuana', parent: 'Pu K. Chawngthu (L)', dob: '1954-02-10', age: 72, gender: 'Mipa', houseNo: 'CB-02', bial: 'Bial 2-na', kohhran: 'Baptist', epicId: 'MIZ/01/015/000103', aadhaar: 'XXXX-XXXX-0003', ymaCategory: 'Patron' }
+          { id: 101, name: 'Pu Lalhmangaiha', parent: 'Pu R. Thangkhuma (L)', dob: '1978-04-12', age: 48, gender: 'Mipa', houseNo: 'CB-01', bial: 'Bial 1-na', kohhran: 'Presbyterian', phone: '98623-00001', epicId: 'MIZ/01/015/000101', aadhaar: 'XXXX-XXXX-0001', ymaCategory: 'Life Member' },
+          { id: 102, name: 'Pi Zothanpuii', parent: 'Pu H. Lalthanzuala', dob: '1981-08-20', age: 45, gender: 'Hmeichhia', houseNo: 'CB-01', bial: 'Bial 1-na', kohhran: 'Presbyterian', phone: '98623-00002', epicId: 'MIZ/01/015/000102', aadhaar: 'XXXX-XXXX-0002', ymaCategory: 'Member pangngai' },
+          { id: 103, name: 'Pu K. Lalthlamuana', parent: 'Pu K. Chawngthu (L)', dob: '1954-02-10', age: 72, gender: 'Mipa', houseNo: 'CB-02', bial: 'Bial 2-na', kohhran: 'Baptist', phone: '94361-00003', epicId: 'MIZ/01/015/000103', aadhaar: 'XXXX-XXXX-0003', ymaCategory: 'Patron' }
         ],
         mitthi: [
           { id: 201, linkedProfileId: null, name: 'Pu R. Thangkhuma', age: 76, gender: 'Mipa', thihNi: '2026-02-18', reason: 'Tar chak lohna', kohhran: 'Presbyterian', houseNo: 'CB-01', bial: 'Bial 1-na', ruangChhuak: false, photo: '' },
@@ -1321,14 +1387,14 @@
           { id: 302, year: '2026', name: 'Pu K. Lalthlamuana Chhungkua', bial: 'Bial 2-na', amount: 500, date: '2026-01-20', note: 'Rec #02' }
         ],
         leaders: [
-          { id: 401, role: 'Section Leader', name: 'Pu Lalhmangaiha', bialVil: 'Bial 1-na', phone: '98623-41201', photo: '' },
-          { id: 402, role: 'Assistant Leader', name: 'Pu K. Lalthlamuana', bialVil: 'Bial 2-na', phone: '94361-55091', photo: '' },
-          { id: 403, role: 'Secretary', name: 'Pu H. Lalthanzuala', bialVil: 'Bial 3-na', phone: '98625-77410', photo: '' },
-          { id: 404, role: 'Assistant Secretary', name: 'Tv. Vanlalruata', bialVil: 'Bial 4-na', phone: '87309-11204', photo: '' },
-          { id: 405, role: 'Treasurer', name: 'Pi Zothanpuii', bialVil: 'Bial 5-na', phone: '98623-41202', photo: '' },
-          { id: 406, role: 'Financial Secretary', name: 'Nl. Lalrinfeli', bialVil: 'Bial 6-na', phone: '89741-66209', photo: '' }
+          { id: 401, role: 'Leader', name: 'Pu Lalhmangaiha', bialVil: 'Bial 1-na', phone: '98623-00001', photo: '' },
+          { id: 402, role: 'Asst. Leader', name: 'Pu K. Lalthlamuana', bialVil: 'Bial 2-na', phone: '94361-00003', photo: '' },
+          { id: 403, role: 'Secretary', name: 'Pu H. Lalthanzuala', bialVil: 'Bial 3-na', phone: '98625-00004', photo: '' },
+          { id: 404, role: 'Asst. Secretary', name: 'Tv. Vanlalruata', bialVil: 'Bial 4-na', phone: '87309-00005', photo: '' },
+          { id: 405, role: 'Treasurer', name: 'Pi Zothanpuii', bialVil: 'Bial 5-na', phone: '98623-00002', photo: '' },
+          { id: 406, role: 'Fin. Secretary', name: 'Nl. Lalrinfeli', bialVil: 'Bial 6-na', phone: '89741-00006', photo: '' }
         ],
-        propertyInCharge: { name: 'Tv. Vanlalruata', phone: '87309-11204' },
+        propertyInCharge: { name: 'Tv. Vanlalruata', phone: '87309-00005' },
         activities: [
           { id: 501, date: '15/06/2026', title: 'Y.M.A. Day Faina Hnatlang', desc: 'Section chhung kawngpui leh tuihawk luankawr tihfai hnatlang.', photo: '' }
         ],
@@ -1372,6 +1438,12 @@
         return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : iso;
       }
 
+      function maskAadhaar(a) {
+        var clean = String(a || '').replace(/[^0-9A-Za-z]/g, '');
+        if (!clean) return '-';
+        return 'XXXX-XXXX-' + clean.slice(-4);
+      }
+
       function computeAgeFromDob(dob) {
         if (!dob) return '';
         var d = new Date(dob);
@@ -1401,10 +1473,21 @@
         return valid.indexOf(s) !== -1 ? s : 'Bial 1-na';
       }
 
-      // 3. ROBUST RECURSIVE PARSER FOR GOOGLE SHEETS CELL A1 PAYLOADS
+      function normalizeRole(r) {
+        var s = String(r || '').trim();
+        var map = {
+          'Section Leader': 'Leader',
+          'Assistant Leader': 'Asst. Leader',
+          'Assistant Secretary': 'Asst. Secretary',
+          'Financial Secretary': 'Fin. Secretary'
+        };
+        return map[s] || s || 'Leader';
+      }
+
+      // Recursive Deep State Extractor for Google Sheets Cell A1 Payloads
       function looksLikeState(obj) {
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
-        var keys = ['settings', 'profiles', 'residents', 'mitthi', 'chhiatniFund', 'leaders', 'activities', 'sports', 'properties', 'finance', 'rules', 'gallery', 'adminPin'];
+        var keys = ['settings', 'profiles', 'residents', 'mitthi', 'chhiatniFund', 'leaders', 'activities', 'sports', 'properties', 'finance', 'rules', 'gallery', 'adminPin', 'syncId'];
         for (var i = 0; i < keys.length; i++) {
           if (Object.prototype.hasOwnProperty.call(obj, keys[i])) return true;
         }
@@ -1452,6 +1535,9 @@
         var b = clone(DEFAULT_STATE);
         if (!raw || typeof raw !== 'object') return b;
 
+        if (raw.lastUpdated) b.lastUpdated = String(raw.lastUpdated);
+        if (raw.syncId !== undefined) b.syncId = Number(raw.syncId) || 1;
+
         var t = Object.assign({}, raw, raw.config || {}, raw.theme || {}, raw.settings || {});
         var incomingPin = String(t.adminPin || raw.adminPin || '').trim();
         if (incomingPin) {
@@ -1488,6 +1574,7 @@
               houseNo: String(r.houseNo || '').trim(),
               bial: normalizeBial(r.bial),
               kohhran: r.kohhran || '',
+              phone: r.phone || '',
               epicId: r.epicId || '',
               aadhaar: r.aadhaar || '',
               ymaCategory: normalizeCat(r.ymaCategory || r.category)
@@ -1532,7 +1619,7 @@
           b.leaders = raw.leaders.map(function (l, idx) {
             return {
               id: l.id || (idx + 400),
-              role: l.role || 'Section Leader',
+              role: normalizeRole(l.role),
               name: l.name || '',
               bialVil: normalizeBial(l.bialVil || l.bial),
               phone: l.phone || '',
@@ -1613,6 +1700,13 @@
           var parsed = extractStateObject(cached);
           if (parsed) return normalizeState(parsed);
         }
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var leg = lsGet(LEGACY_KEYS[i]);
+          if (leg) {
+            var pLeg = extractStateObject(leg);
+            if (pLeg) return normalizeState(pLeg);
+          }
+        }
         return clone(DEFAULT_STATE);
       }
 
@@ -1628,9 +1722,16 @@
 
       function buildSyncPayload() {
         var p = clone(state);
-        p.residents = p.profiles; // compatibility alias for public index.html
+        p.residents = p.profiles; // mirrored alias for seamless public portal compatibility
         p.adminPin = state.settings.adminPin || state.adminPin || '2026';
         return p;
+      }
+
+      function persistLocalCache() {
+        var str = JSON.stringify(buildSyncPayload());
+        lsSet(STORE_KEY, str);
+        lsSet('chawngbawla_yma_data_v1', str);
+        return str;
       }
 
       function toast(msg) {
@@ -1639,7 +1740,15 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(el._t);
-        el._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 3200);
+      }
+
+      function showVerifyBanner(type, text) {
+        var b = document.getElementById('verifyBanner');
+        var t = document.getElementById('verifyBannerText');
+        if (!b || !t) return;
+        b.className = 'verify-banner ' + type;
+        t.textContent = text;
       }
 
       function updateStorageMeter() {
@@ -1647,17 +1756,20 @@
         var pct = Math.min(100, Math.round((len / 50000) * 100));
         var mt = document.getElementById('meterText');
         var mf = document.getElementById('meterFill');
-        var sw = document.getElementById('storageWarn');
+        var optBtn = document.getElementById('btnOptimizeImgs');
         if (mt) mt.textContent = len.toLocaleString('en-IN') + ' / 50,000 chars';
         if (mf) {
           mf.style.width = pct + '%';
-          mf.className = 'meter-fill' + (len > 45000 ? ' danger' : (len > 36000 ? ' warn' : ''));
+          mf.className = 'meter-fill' + (len > 48000 ? ' danger' : (len > 36000 ? ' warn' : ''));
         }
-        if (sw) sw.style.display = len > 45000 ? 'block' : 'none';
+        if (optBtn) optBtn.style.display = len > 45000 ? 'inline-flex' : 'none';
+        if (len > 48000) {
+          showVerifyBanner('warn', '⚠ Hriattirna: Google Sheets Cell A1 limit (50,000 chars) a hnai/pel (' + len.toLocaleString('en-IN') + ' chars)! "Optimize Images" hmet la thlalak ti te rawh.');
+        }
       }
 
       function markDirty() {
-        lsSet(STORE_KEY, JSON.stringify(buildSyncPayload()));
+        persistLocalCache();
         updateStorageMeter();
         var dp = document.getElementById('dirtyPill');
         var dt = document.getElementById('dirtyText');
@@ -1666,7 +1778,7 @@
       }
 
       function markClean() {
-        lsSet(STORE_KEY, JSON.stringify(buildSyncPayload()));
+        persistLocalCache();
         updateStorageMeter();
         var dp = document.getElementById('dirtyPill');
         var dt = document.getElementById('dirtyText');
@@ -1674,15 +1786,17 @@
         if (dt) dt.textContent = 'In-sync fel';
       }
 
-      function setLiveSyncBadge(status) {
+      function setLiveSyncBadge(status, isError) {
         var pill = document.getElementById('liveSyncPill');
         var txt = document.getElementById('liveSyncText');
         if (!pill || !txt) return;
-        pill.classList.toggle('dirty', status !== 'Live Synced');
+        pill.classList.remove('dirty', 'err');
+        if (isError) pill.classList.add('err');
+        else if (status !== 'Verified Live') pill.classList.add('dirty');
         txt.textContent = status;
       }
 
-      // HTML5 CANVAS AUTO-COMPRESSION (MAX 480PX, JPEG 0.65)
+      // HTML5 CANVAS IMAGE COMPRESSION & BATCH OPTIMIZER
       function compressImg(file, maxW, maxH, maxChars, keepAlpha, cb) {
         var reader = new FileReader();
         reader.onload = function (ev) {
@@ -1714,6 +1828,222 @@
         reader.readAsDataURL(file);
       }
 
+      function recompressDataUrl(dataUrl, maxDim, quality) {
+        return new Promise(function (resolve) {
+          if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/') !== 0) {
+            resolve(dataUrl);
+            return;
+          }
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            var ratio = Math.min(maxDim / w, maxDim / h, 1);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+            var c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = function () { resolve(dataUrl); };
+          img.src = dataUrl;
+        });
+      }
+
+      function optimizeAllImages() {
+        var btn = document.getElementById('btnOptimizeImgs');
+        btn.disabled = true;
+        btn.textContent = 'Optimizing...';
+        var tasks = [];
+        if (state.settings.logo && state.settings.logo.indexOf('data:image/') === 0) {
+          tasks.push(recompressDataUrl(state.settings.logo, 240, 0.55).then(function (d) { state.settings.logo = d; }));
+        }
+        if (state.settings.bgImage && state.settings.bgImage.indexOf('data:image/') === 0) {
+          tasks.push(recompressDataUrl(state.settings.bgImage, 360, 0.45).then(function (d) { state.settings.bgImage = d; }));
+        }
+        (state.mitthi || []).forEach(function (m) {
+          if (m.photo && m.photo.indexOf('data:image/') === 0) {
+            tasks.push(recompressDataUrl(m.photo, 240, 0.48).then(function (d) {
+              m.photo = d;
+              syncMitthiToGallery(m);
+            }));
+          }
+        });
+        (state.leaders || []).forEach(function (l) {
+          if (l.photo && l.photo.indexOf('data:image/') === 0) {
+            tasks.push(recompressDataUrl(l.photo, 240, 0.48).then(function (d) { l.photo = d; }));
+          }
+        });
+        (state.activities || []).forEach(function (a) {
+          if (a.photo && a.photo.indexOf('data:image/') === 0) {
+            tasks.push(recompressDataUrl(a.photo, 300, 0.45).then(function (d) { a.photo = d; }));
+          }
+        });
+        (state.sports || []).forEach(function (s) {
+          if (s.photo && s.photo.indexOf('data:image/') === 0) {
+            tasks.push(recompressDataUrl(s.photo, 300, 0.45).then(function (d) { s.photo = d; }));
+          }
+        });
+        (state.gallery || []).forEach(function (g) {
+          if (g.photo && g.photo.indexOf('data:image/') === 0) {
+            tasks.push(recompressDataUrl(g.photo, 300, 0.45).then(function (d) { g.photo = d; }));
+          }
+        });
+
+        Promise.all(tasks).then(function () {
+          markDirty();
+          renderAll();
+          btn.disabled = false;
+          btn.innerHTML = '&#9889; Optimize Images';
+          toast('Thlalak zawng zawng tihtet (optimize) fel a ni!');
+        });
+      }
+
+      // =========================================================================
+      // BULLETPROOF SAVE + IMMEDIATE READ-BACK VERIFICATION ENGINE
+      // =========================================================================
+      function readBackVerify(expectedSyncId, isManualVerify) {
+        var gasUrl = getActiveGasUrl();
+        var sep = gasUrl.indexOf('?') === -1 ? '?' : '&';
+        var verifyUrl = gasUrl + sep + 't=' + Date.now() + '&nocache=1';
+
+        return fetch(verifyUrl, { method: 'GET', cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            var extracted = extractStateObject(txt);
+            if (!extracted) {
+              setLiveSyncBadge('Verify Failed', true);
+              showVerifyBanner('warn', '⚠ Verification Alert: Google Sheets Cell A1 a ruak emaw data a in-save kim lo. Apps Script Code.gs en fiah rawh.');
+              return false;
+            }
+            var remote = normalizeState(extracted);
+            var istTime = new Date().toLocaleTimeString('en-IN');
+            var countsStr = 'Profile: ' + remote.profiles.length +
+              ' | Mitthi: ' + remote.mitthi.length +
+              ' | Sum Dinhmun: ' + remote.finance.length +
+              ' | Bungrua: ' + remote.properties.length;
+
+            if (expectedSyncId && remote.syncId && Number(remote.syncId) !== Number(expectedSyncId)) {
+              setLiveSyncBadge('Mismatch', true);
+              showVerifyBanner('warn', '⚠ Verification Mismatch: Google Sheets-a data hlui zawk a la awm (' + countsStr + '). Save & Publish Live hmet nawn leh rawh.');
+              return false;
+            }
+
+            if (isManualVerify) {
+              state = remote;
+              markClean();
+              renderAll();
+            } else {
+              markClean();
+            }
+
+            setLiveSyncBadge('Verified Live', false);
+            showVerifyBanner('ok', '✓ Verified Live on Google Sheets (' + istTime + ') — ' + countsStr + ' | Public website (index.html)-ah a lang nghal thei e!');
+            return true;
+          })
+          .catch(function (err) {
+            setLiveSyncBadge('Verify Error', true);
+            showVerifyBanner('warn', '⚠ Read-back verification harsatna: ' + (err && err.message ? err.message : 'Network error'));
+            return false;
+          });
+      }
+
+      function saveAndPublishLive() {
+        state.lastUpdated = new Date().toISOString();
+        state.syncId = Date.now();
+        var payloadStr = persistLocalCache();
+        updateStorageMeter();
+
+        if (payloadStr.length > 50000) {
+          setLiveSyncBadge('Over 50k Limit', true);
+          showVerifyBanner('warn', '⚠ Error: Data size (' + payloadStr.length.toLocaleString('en-IN') + ' chars) hian Google Sheets 50,000-character limit a pel! Chunglama "Optimize Images" hmet hmasa rawh.');
+          toast('50,000 characters a pel! Optimize Images hmet hmasa rawh.');
+          return;
+        }
+
+        var btn = document.getElementById('btnPublish');
+        btn.disabled = true;
+        btn.textContent = 'Publishing & Verifying...';
+        setLiveSyncBadge('Publishing...', false);
+
+        var gasUrl = getActiveGasUrl();
+
+        function postWithCors() {
+          return fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payloadStr
+          });
+        }
+
+        function postNoCorsFallback() {
+          return fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payloadStr
+          });
+        }
+
+        postWithCors()
+          .catch(function () {
+            return postNoCorsFallback();
+          })
+          .then(function () {
+            return new Promise(function (r) { setTimeout(r, 900); });
+          })
+          .then(function () {
+            return readBackVerify(state.syncId, false);
+          })
+          .then(function (ok) {
+            if (ok) toast('✓ Google Sheets-ah save leh verify fel a ni!');
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = '&#9729; Save &amp; Publish Live';
+          });
+      }
+
+      function fetchLatestFromSheets(silent) {
+        var gasUrl = getActiveGasUrl();
+        var sep = gasUrl.indexOf('?') === -1 ? '?' : '&';
+        return fetch(gasUrl + sep + 't=' + Date.now() + '&nocache=1', { method: 'GET', cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (txt) {
+            var extracted = extractStateObject(txt);
+            if (extracted) {
+              state = normalizeState(extracted);
+              markClean();
+              setLiveSyncBadge('Verified Live', false);
+              applyTheme();
+              if (document.getElementById('adminApp').style.display === 'flex') renderAll();
+              if (!silent) {
+                toast('Google Sheets aṭangin data thar lak fel a ni!');
+                readBackVerify(null, true);
+              }
+            } else {
+              setLiveSyncBadge('Offline Cache', false);
+            }
+          })
+          .catch(function () {
+            setLiveSyncBadge(lsGet(STORE_KEY) ? 'Offline Cache' : 'Sync Error', !lsGet(STORE_KEY));
+            if (!silent) toast('Live fetch theih rih loh — Local cache hman a ni.');
+          });
+      }
+
+      // =========================================================================
+      // THEME & UI HELPERS
+      // =========================================================================
       function svgEmblem(col) {
         return '<svg viewBox="0 0 100 100" width="54" height="54"><circle cx="50" cy="50" r="46" fill="' + esc(col || '#1e3a5f') + '" stroke="#f59e0b" stroke-width="4"/><polygon points="50,15 81,50 50,85 19,50" fill="none" stroke="#fde68a" stroke-width="3"/><text x="50" y="47" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="sans-serif">Y.M.A.</text><text x="50" y="63" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700" font-family="sans-serif">DINTHAR</text></svg>';
       }
@@ -1863,15 +2193,16 @@
             '<td>' + esc(r.houseNo || '-') + '</td>' +
             '<td>' + esc(r.bial) + '</td>' +
             '<td>' + esc(r.kohhran || '-') + '</td>' +
+            '<td>' + esc(r.phone || '-') + '</td>' +
             '<td style="font-family:monospace;">' + esc(r.epicId || '-') + '</td>' +
-            '<td style="font-family:monospace;">' + esc(r.aadhaar || '-') + '</td>' +
+            '<td style="font-family:monospace;">' + esc(maskAadhaar(r.aadhaar)) + '</td>' +
             '<td><span class="badge b-gold">' + esc(cat) + '</span></td>' +
             '<td style="white-space:nowrap;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-action="edit-res" data-id="' + esc(r.id) + '">Edit</button> ' +
               '<button type="button" class="btn btn-danger btn-sm" data-action="del-res" data-id="' + esc(r.id) + '">Paih</button>' +
             '</td>' +
           '</tr>';
-        }).join('') || '<tr><td colspan="12" style="text-align:center;color:var(--muted);">Mihring record a awm lo.</td></tr>';
+        }).join('') || '<tr><td colspan="13" style="text-align:center;color:var(--muted);">Mihring record a awm lo.</td></tr>';
       }
 
       // =========================================================================
@@ -1980,7 +2311,7 @@
         });
 
         document.getElementById('mitthiDash').innerHTML =
-          '<div class="stat gold"><div class="stat-lbl">Kum ' + esc(cy) + ' Mitthi Zat</div><div class="stat-val">' + cTot + '</div><div class="stat-sub">Kum kal lai belhkhawm</div></div>' +
+          '<div class="stat gold"><div class="stat-lbl">Kum ' + esc(cy) + ' Mitthi Neih Zat</div><div class="stat-val">' + cTot + '</div><div class="stat-sub">Kum kal lai belhkhawm</div></div>' +
           '<div class="stat blue"><div class="stat-lbl">Mipa Zat (' + esc(cy) + ')</div><div class="stat-val">' + cM + '</div><div class="stat-sub">Mipa mitthi zat</div></div>' +
           '<div class="stat danger"><div class="stat-lbl">Hmeichhe Zat (' + esc(cy) + ')</div><div class="stat-val">' + cF + '</div><div class="stat-sub">Hmeichhe mitthi zat</div></div>' +
           '<div class="stat"><div class="stat-lbl">Ruang Chhuak (' + esc(cy) + ')</div><div class="stat-val">' + cRC + '</div><div class="stat-sub">Hmun danga phurh chhuah</div></div>';
@@ -2141,7 +2472,7 @@
           var ph = l.photo ? '<img src="' + esc(l.photo) + '" class="thumb-c" alt="Leader" />' : '<span class="no-img">No Img</span>';
           return '<tr>' +
             '<td>' + ph + '</td>' +
-            '<td><span class="badge b-theme">' + esc(l.role) + '</span></td>' +
+            '<td><span class="badge b-theme">' + esc(normalizeRole(l.role)) + '</span></td>' +
             '<td><strong>' + esc(l.name) + '</strong></td>' +
             '<td>' + esc(l.bialVil || '-') + '</td>' +
             '<td>' + esc(l.phone || '-') + '</td>' +
@@ -2191,7 +2522,7 @@
       }
 
       // =========================================================================
-      // TAB 8: SUM DINHMUN & 12-MONTH ANNUAL LEDGER (PDF & EXCEL EXPORT)
+      // TAB 8: SUM DINHMUN & 12-MONTH ANNUAL LEDGER (DOWNLOAD-ONLY PDF & XLS)
       // =========================================================================
       function getFinOB(yr) {
         if (state.financeOpeningBalances && state.financeOpeningBalances[yr] !== undefined) {
@@ -2391,72 +2722,7 @@
       }
 
       // =========================================================================
-      // GOOGLE APPS SCRIPT BACKGROUND FETCH & PUBLISH
-      // =========================================================================
-      function fetchLive(silent) {
-        var gasUrl = getActiveGasUrl();
-        var sep = gasUrl.indexOf('?') === -1 ? '?' : '&';
-        fetch(gasUrl + sep + '_t=' + Date.now(), { method: 'GET', cache: 'no-store' })
-          .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.text();
-          })
-          .then(function (txt) {
-            var extracted = extractStateObject(txt);
-            if (extracted) {
-              state = normalizeState(extracted);
-              markClean();
-              setLiveSyncBadge('Live Synced');
-              applyTheme();
-              if (document.getElementById('adminApp').style.display === 'flex') renderAll();
-              if (!silent) toast('Google Sheets aṭangin data thar lak fel a ni!');
-            } else {
-              setLiveSyncBadge('Offline Cache');
-            }
-          })
-          .catch(function () {
-            setLiveSyncBadge(lsGet(STORE_KEY) ? 'Offline Cache' : 'Sync Error');
-            if (!silent) toast('Live sync theih rih loh — Local cache hman a ni.');
-          });
-      }
-
-      function publishLive() {
-        var payload = buildSyncPayload();
-        var str = JSON.stringify(payload);
-        if (str.length > 50000) {
-          toast('Error: 50,000 characters a pel! Thlalak lian paih hmasa rawh.');
-          return;
-        }
-        var btn = document.getElementById('btnPublish');
-        btn.disabled = true;
-        btn.textContent = 'Publishing...';
-
-        fetch(getActiveGasUrl(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: str
-        })
-          .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.text();
-          })
-          .then(function () {
-            markClean();
-            setLiveSyncBadge('Live Synced');
-            toast('Google Sheets-ah Live-a publish fel a ni!');
-          })
-          .catch(function () {
-            setLiveSyncBadge('Sync Error');
-            toast('Publish failed! Internet emaw Apps Script URL en fiah rawh.');
-          })
-          .finally(function () {
-            btn.disabled = false;
-            btn.innerHTML = '&#9729; Save &amp; Publish Live';
-          });
-      }
-
-      // =========================================================================
-      // AUTHENTICATION & BOOTSTRAP
+      // AUTHENTICATION & EVENT WIRING
       // =========================================================================
       function enterDashboard() {
         ssSet(AUTH_KEY, '1');
@@ -2464,7 +2730,7 @@
         document.getElementById('adminApp').style.display = 'flex';
         document.getElementById('loginErr').style.display = 'none';
         renderAll();
-        fetchLive(true);
+        fetchLatestFromSheets(true);
       }
 
       function askConfirm(msg, cb) {
@@ -2482,13 +2748,10 @@
       }
 
       function init() {
-        // Render login screen immediately without network blocking
         applyTheme();
+        fetchLatestFromSheets(true);
 
-        // Non-blocking background sync on load
-        fetchLive(true);
-
-        // PIN Login Handler
+        // PIN Login
         document.getElementById('loginForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var entered = String(document.getElementById('loginPin').value || '').trim();
@@ -2505,15 +2768,27 @@
           document.getElementById('loginErr').style.display = 'none';
         });
 
-        // Sticky Bar & Navigation
+        // Sticky Bar Controls
+        document.getElementById('btnPublish').addEventListener('click', saveAndPublishLive);
+        document.getElementById('btnVerifyNow').addEventListener('click', function () {
+          setLiveSyncBadge('Verifying...', false);
+          readBackVerify(null, true);
+        });
+        document.getElementById('btnRefresh').addEventListener('click', function () {
+          fetchLatestFromSheets(false);
+        });
+        document.getElementById('btnOptimizeImgs').addEventListener('click', optimizeAllImages);
+        document.getElementById('btnCloseVerifyBanner').addEventListener('click', function () {
+          document.getElementById('verifyBanner').className = 'verify-banner';
+        });
         document.getElementById('btnLogout').addEventListener('click', function () {
           ssDel(AUTH_KEY);
           document.getElementById('adminApp').style.display = 'none';
           document.getElementById('loginScreen').style.display = 'flex';
           document.getElementById('loginPin').value = '';
         });
-        document.getElementById('btnPublish').addEventListener('click', publishLive);
-        document.getElementById('btnRefresh').addEventListener('click', function () { fetchLive(false); });
+
+        // Navigation Tabs
         document.getElementById('adminNav').addEventListener('click', function (e) {
           var btn = e.target.closest('.nav-tab');
           if (!btn) return;
@@ -2522,7 +2797,7 @@
           document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === targetId); });
         });
 
-        // TAB 1 EVENTS
+        // TAB 1: HEADER, THEME, LOGO, GAS HELPER
         ['inpBranch', 'inpSection', 'inpAddress', 'inpMotto', 'inpYear'].forEach(function (id) {
           document.getElementById(id).addEventListener('input', function () {
             state.settings.branchName = document.getElementById('inpBranch').value.trim() || 'Dinthar Branch Y.M.A.';
@@ -2590,6 +2865,19 @@
           state.apiUrl = document.getElementById('inpApiUrl').value.trim();
           markDirty(); toast('Settings save fel a ni.');
         });
+        document.getElementById('btnToggleGasHelper').addEventListener('click', function () {
+          var card = document.getElementById('gasHelperCard');
+          card.style.display = card.style.display === 'none' ? 'block' : 'none';
+        });
+        document.getElementById('btnCopyGasCode').addEventListener('click', function () {
+          var txt = document.getElementById('gasCodePre').textContent;
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); toast('Code.gs copy fel a ni!'); } catch (e) {}
+          document.body.removeChild(ta);
+        });
         document.getElementById('btnChangePin').addEventListener('click', function () {
           var p1 = document.getElementById('inpPin1').value.trim();
           var p2 = document.getElementById('inpPin2').value.trim();
@@ -2605,7 +2893,7 @@
         document.getElementById('btnBackup').addEventListener('click', function () {
           var a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json' }));
-          a.download = 'chawngbawla_yma_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+          a.download = 'dyma_chawngbawla_backup_' + new Date().toISOString().slice(0, 10) + '.json';
           a.click();
         });
         document.getElementById('restoreFile').addEventListener('change', function () {
@@ -2641,6 +2929,7 @@
             houseNo: document.getElementById('resHouseNo').value.trim(),
             bial: normalizeBial(document.getElementById('resBial').value),
             kohhran: document.getElementById('resKohhran').value.trim(),
+            phone: document.getElementById('resPhone').value.trim(),
             epicId: document.getElementById('resEpic').value.trim(),
             aadhaar: document.getElementById('resAadhaar').value.trim(),
             ymaCategory: normalizeCat(document.getElementById('resCat').value)
@@ -2666,9 +2955,9 @@
           document.getElementById(id).addEventListener('change', renderProfiles);
         });
         document.getElementById('btnResCsv').addEventListener('click', function () {
-          var hdr = ['Sl.', 'Hming', 'Pa/Nu', 'Kum', 'M/H', 'House No.', 'Bial', 'Kohhran', 'EPIC ID', 'Aadhaar', 'YMA Category'];
+          var hdr = ['Sl.', 'Hming', 'Pa/Nu', 'Kum', 'M/H', 'House No.', 'Bial', 'Kohhran', 'Phone', 'EPIC ID', 'Aadhaar (Masked)', 'YMA Category'];
           var rows = [hdr.join(',')].concat(state.profiles.map(function (r, i) {
-            return [i + 1, r.name, r.parent, getProfAge(r), r.gender, r.houseNo, r.bial, r.kohhran, r.epicId, r.aadhaar, normalizeCat(r.ymaCategory)]
+            return [i + 1, r.name, r.parent, getProfAge(r), r.gender, r.houseNo, r.bial, r.kohhran, r.phone, r.epicId, maskAadhaar(r.aadhaar), normalizeCat(r.ymaCategory)]
               .map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
           }));
           var a = document.createElement('a');
@@ -2857,7 +3146,7 @@
           var eid = document.getElementById('ldrEditId').value;
           var obj = {
             id: eid ? Number(eid) : Date.now(),
-            role: document.getElementById('ldrRole').value,
+            role: normalizeRole(document.getElementById('ldrRole').value),
             name: document.getElementById('ldrName').value.trim(),
             bialVil: normalizeBial(document.getElementById('ldrBial').value),
             phone: document.getElementById('ldrPhone').value.trim(),
@@ -3111,7 +3400,7 @@
           renderDanGal(); markDirty(); toast('Gallery-ah dah luh a ni.');
         });
 
-        // MODAL & DELEGATED TABLE/CARD ACTIONS
+        // MODALS & DELEGATED CLICKS
         document.getElementById('btnCloseLb').addEventListener('click', function () {
           document.getElementById('lbModal').classList.remove('open');
         });
@@ -3158,6 +3447,7 @@
             document.getElementById('resHouseNo').value = r.houseNo || '';
             document.getElementById('resBial').value = normalizeBial(r.bial);
             document.getElementById('resKohhran').value = r.kohhran || '';
+            document.getElementById('resPhone').value = r.phone || '';
             document.getElementById('resEpic').value = r.epicId || '';
             document.getElementById('resAadhaar').value = r.aadhaar || '';
             document.getElementById('resCat').value = normalizeCat(r.ymaCategory);
@@ -3222,7 +3512,7 @@
             var l = state.leaders.find(function (x) { return String(x.id) === String(id); });
             if (!l) return;
             document.getElementById('ldrEditId').value = l.id;
-            document.getElementById('ldrRole').value = l.role;
+            document.getElementById('ldrRole').value = normalizeRole(l.role);
             document.getElementById('ldrName').value = l.name;
             document.getElementById('ldrBial').value = normalizeBial(l.bialVil);
             document.getElementById('ldrPhone').value = l.phone;
@@ -3297,12 +3587,8 @@
         if (ssGet(AUTH_KEY) === '1') enterDashboard();
       }
 
-      try {
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-        else init();
-      } catch (e) {
-        window.onerror(e && e.message ? e.message : 'Init Error');
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
     })();
   </script>
 </body>

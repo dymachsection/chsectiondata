@@ -791,7 +791,8 @@
     (function () {
       'use strict';
 
-      const STORE_KEY = 'chawngbawla_yma_data_v1';
+      const STORE_KEY = 'dyma_chawngbawla_state_v1';
+      const LEGACY_KEYS = ['chawngbawla_yma_data_v1', 'dyma_chawngbawla_data'];
       const urlParams = new URLSearchParams(window.location.search || '');
       const GOOGLE_SCRIPT_URL = urlParams.get('api') || DEFAULT_GOOGLE_SCRIPT_URL;
 
@@ -1187,10 +1188,17 @@
           const ex = extractStateObject(direct);
           if (ex) return normalizeState(ex);
         }
+        for (let i = 0; i < LEGACY_KEYS.length; i++) {
+          const leg = lsGet(LEGACY_KEYS[i]);
+          if (leg) {
+            const exLeg = extractStateObject(leg);
+            if (exLeg) return normalizeState(exLeg);
+          }
+        }
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (k && (k.toLowerCase().indexOf('chawngbawla') !== -1 || k.toLowerCase().indexOf('yma') !== -1)) {
+            if (k && (k.toLowerCase().indexOf('chawngbawla') !== -1 || k.toLowerCase().indexOf('yma') !== -1 || k.toLowerCase().indexOf('dyma') !== -1)) {
               const ex = extractStateObject(lsGet(k));
               if (ex) return normalizeState(ex);
             }
@@ -1853,7 +1861,7 @@
       function syncFromGoogleSheets(manual) {
         updateSyncBadge('Syncing...');
         const sep = GOOGLE_SCRIPT_URL.indexOf('?') === -1 ? '?' : '&';
-        const url = GOOGLE_SCRIPT_URL + sep + '_t=' + Date.now();
+        const url = GOOGLE_SCRIPT_URL + sep + 't=' + Date.now() + '&nocache=1';
 
         fetch(url, { method: 'GET', cache: 'no-store' })
           .then(function (res) {
@@ -1866,14 +1874,16 @@
               throw new Error('Google Sheets Cell A1 a ruak emaw JSON a dik lo.');
             }
             state = normalizeState(extracted);
-            lsSet(STORE_KEY, JSON.stringify(state));
+            const serialized = JSON.stringify(state);
+            lsSet(STORE_KEY, serialized);
+            lsSet('chawngbawla_yma_data_v1', serialized);
             syncInfo.lastSync = new Date().toLocaleTimeString('en-IN');
             updateSyncBadge('Live Synced', 'Google Sheets aṭangin data lak fel a ni (' + syncInfo.lastSync + ').');
             renderAll();
             if (manual) toast('Google Sheets aṭangin data thar lak fel a ni!');
           })
           .catch(function (err) {
-            const hasCache = !!lsGet(STORE_KEY);
+            const hasCache = !!(lsGet(STORE_KEY) || lsGet('chawngbawla_yma_data_v1'));
             updateSyncBadge(hasCache ? 'Offline Cache' : 'Sync Error', 'Harsatna: ' + (err && err.message ? err.message : 'Network error'));
             if (manual) toast('Sync harsatna a awm rih — Status badge hmetin en fiah rawh.');
           });
@@ -2004,7 +2014,16 @@
         // Render cached state immediately, then fetch live from Google Sheets
         renderAll();
         syncFromGoogleSheets(false);
-        setInterval(function () { syncFromGoogleSheets(false); }, 60000);
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === STORE_KEY || ev.key === 'chawngbawla_yma_data_v1') {
+            state = loadCachedState();
+            renderAll();
+          }
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) syncFromGoogleSheets(false);
+        });
+        setInterval(function () { syncFromGoogleSheets(false); }, 30000);
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
