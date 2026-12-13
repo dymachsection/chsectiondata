@@ -2480,6 +2480,45 @@
     }
   }
 
+  function normalizeLeaderName_(name) {
+    return String(name || '').replace(/\.\s*/g, '. ').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function leaderBaseKey_(name) {
+    var n = normalizeLeaderName_(name);
+    if (!n) return '';
+    if (/^(pu|tv\.?)\s+/.test(n)) return 'm:' + n.replace(/^(pu|tv\.?)\s+/, '');
+    if (/^(pi|nl\.?)\s+/.test(n)) return 'f:' + n.replace(/^(pi|nl\.?)\s+/, '');
+    return 'u:' + n;
+  }
+  function findLeaderPhotoByName(name) {
+    var exact = normalizeLeaderName_(name);
+    var base = leaderBaseKey_(name);
+    if (!exact) return '';
+    var pools = (state.leaders || []).concat(state.branchLeaders || [], state.pastLeaders || []);
+    var best = null;
+    pools.forEach(function (item) {
+      if (!item || !item.photo || !String(item.photo).trim()) return;
+      var iExact = normalizeLeaderName_(item.name);
+      var iBase = leaderBaseKey_(item.name);
+      var matchScore = (iExact === exact) ? 2 : ((base && iBase === base) ? 1 : 0);
+      if (!matchScore) return;
+      var termScore = parseInt(item.term, 10) || 0;
+      var timeScore = Number(item.photoUpdatedAt || item.id || 0) || 0;
+      if (!best ||
+          matchScore > best.matchScore ||
+          (matchScore === best.matchScore && termScore > best.termScore) ||
+          (matchScore === best.matchScore && termScore === best.termScore && timeScore > best.timeScore)) {
+        best = { photo: String(item.photo).trim(), matchScore: matchScore, termScore: termScore, timeScore: timeScore };
+      }
+    });
+    return best ? best.photo : '';
+  }
+  function resolveLeaderPhoto(item) {
+    if (!item) return '';
+    if (item.photo && String(item.photo).trim()) return String(item.photo).trim();
+    return findLeaderPhotoByName(item.name);
+  }
+
   function uploadLeaderPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
     uploadOriginalToDrive(inp.files[0], inp, function (res) {
@@ -2498,6 +2537,9 @@
     var bSel = document.getElementById('lBialSel').value;
     var phData = document.getElementById('lPhotoData').value;
     var phUrl = document.getElementById('lPhotoUrl').value.trim();
+    var manualPhoto = phData || phUrl;
+    var reusedPhoto = !manualPhoto ? findLeaderPhotoByName(name) : '';
+    var finalPhoto = manualPhoto || reusedPhoto;
     var rec = {
       id: editId ? Number(editId) : Date.now(),
       name: name,
@@ -2505,13 +2547,15 @@
       bialVil: bCust || (bSel === 'CUSTOM' ? 'Section Pumpui' : bSel),
       phone: document.getElementById('lPhone').value.trim(),
       term: document.getElementById('lTerm').value || String(new Date().getFullYear()),
-      photo: phData || phUrl
+      photo: finalPhoto,
+      photoUpdatedAt: manualPhoto ? Date.now() : 0
     };
     if (editId) {
       var idx = state.leaders.findIndex(function (x) { return Number(x.id) === Number(editId); });
       if (idx !== -1) state.leaders[idx] = rec;
     } else state.leaders.push(rec);
-    renumberLeaders(); resetLeaderForm(); saveLocal(); renderLeaders(); renderPastLeaders(); renderKpis(); toast('✓ Hruaitu save fel a ni!');
+    renumberLeaders(); resetLeaderForm(); saveLocal(); renderLeaders(); renderBranchLeaders(); renderPastLeaders(); renderKpis();
+    toast(reusedPhoto ? '✓ Hruaitu save fel a ni (thlalak awm sa rin nghal a ni)!' : '✓ Hruaitu save fel a ni!');
   }
 
   function renumberLeaders() {
@@ -2586,7 +2630,8 @@
       if (fb !== 'ALL' && l.bialVil !== fb) return;
       if (fy !== 'ALL' && String(l.term) !== String(fy)) return;
       if (q && (l.name + ' ' + l.post + ' ' + l.bialVil).toLowerCase().indexOf(q) === -1) return;
-      var ph = l.photo ? '<img src="' + esc(l.photo) + '" class="thumb thumb-round">' : '-';
+      var lPhoto = resolveLeaderPhoto(l);
+      var ph = lPhoto ? '<img src="' + esc(lPhoto) + '" class="thumb thumb-round">' : '-';
       rows.push('<tr><td><strong>' + l.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(l.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(l.post) + '</span></td><td>' + esc(l.bialVil || 'Section Pumpui') + '</td><td>' + esc(l.phone || '-') + '</td><td>' + esc(l.term || curYr) + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveLeader(' + idx + ',-1)">&uarr;</button> ' +
@@ -2640,13 +2685,16 @@
     var editId = document.getElementById('blEditId').value;
     var pCust = document.getElementById('blPostCust').value.trim();
     var pSel = document.getElementById('blPostSel').value;
+    var manualPhoto = document.getElementById('blPhotoData').value || '';
+    var reusedPhoto = !manualPhoto ? findLeaderPhotoByName(name) : '';
     var rec = {
       id: editId ? Number(editId) : Date.now(),
       name: name,
       post: pCust || (pSel === 'CUSTOM' ? 'President' : pSel),
       term: document.getElementById('blTerm').value || String(new Date().getFullYear()),
       phone: document.getElementById('blPhone').value.trim(),
-      photo: document.getElementById('blPhotoData').value || ''
+      photo: manualPhoto || reusedPhoto,
+      photoUpdatedAt: manualPhoto ? Date.now() : 0
     };
     if (!Array.isArray(state.branchLeaders)) state.branchLeaders = [];
     if (editId) {
@@ -2656,8 +2704,10 @@
     renumberBranchLeaders();
     resetBranchLeaderForm();
     saveLocal();
+    renderLeaders();
     renderBranchLeaders();
-    toast('✓ Dinthar Y.M.A. Hruaitu save fel a ni!');
+    renderPastLeaders();
+    toast(reusedPhoto ? '✓ Dinthar Y.M.A. Hruaitu save fel a ni (thlalak awm sa rin nghal a ni)!' : '✓ Dinthar Y.M.A. Hruaitu save fel a ni!');
   }
 
   function moveBranchLeader(idx, dir) {
@@ -2739,7 +2789,8 @@
       if (fy !== 'ALL' && String(bl.term) !== String(fy)) return;
       if (fp !== 'ALL' && bl.post !== fp) return;
       if (q && (bl.name + ' ' + bl.post + ' ' + bl.phone).toLowerCase().indexOf(q) === -1) return;
-      var ph = bl.photo ? '<img src="' + esc(bl.photo) + '" class="thumb thumb-round">' : '-';
+      var blPhoto = resolveLeaderPhoto(bl);
+      var ph = blPhoto ? '<img src="' + esc(blPhoto) + '" class="thumb thumb-round">' : '-';
       rows.push('<tr><td><strong>' + bl.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(bl.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(bl.post) + '</span></td><td>' + esc(bl.term || curYr) + '</td><td>' + esc(bl.phone || '-') + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveBranchLeader(' + idx + ',-1)">&uarr;</button> ' +
@@ -2782,19 +2833,23 @@
     var name = document.getElementById('plName').value.trim();
     if (!name) { toast('Hruaitu hlui hming chhu lut rawh.'); return; }
     var editId = document.getElementById('plEditId').value;
+    var manualPhoto = document.getElementById('plPhotoData').value || '';
+    var reusedPhoto = !manualPhoto ? findLeaderPhotoByName(name) : '';
     var rec = {
       id: editId ? Number(editId) : Date.now(),
       name: name,
       post: document.getElementById('plPostSel').value,
       term: document.getElementById('plTerm').value || '1960',
-      photo: document.getElementById('plPhotoData').value || ''
+      photo: manualPhoto || reusedPhoto,
+      photoUpdatedAt: manualPhoto ? Date.now() : 0
     };
     if (!Array.isArray(state.pastLeaders)) state.pastLeaders = [];
     if (editId) {
       var idx = state.pastLeaders.findIndex(function (x) { return Number(x.id) === Number(editId); });
       if (idx !== -1) state.pastLeaders[idx] = rec;
     } else state.pastLeaders.push(rec);
-    resetPastLeaderForm(); saveLocal(); renderPastLeaders(); toast('✓ Hruaitu hlui save fel a ni!');
+    resetPastLeaderForm(); saveLocal(); renderLeaders(); renderBranchLeaders(); renderPastLeaders();
+    toast(reusedPhoto ? '✓ Hruaitu hlui save fel a ni (thlalak awm sa rin nghal a ni)!' : '✓ Hruaitu hlui save fel a ni!');
   }
   function editPastLeader(id) {
     var pl = (state.pastLeaders || []).find(function (x) { return Number(x.id) === Number(id); });
@@ -2891,7 +2946,8 @@
   function renderPastLeaders() {
     var list = getFilteredPastLeaders();
     document.getElementById('tbodyPastLeaders').innerHTML = list.map(function (pl, i) {
-      var ph = pl.photo ? '<img src="' + esc(pl.photo) + '" class="thumb thumb-round">' : '-';
+      var plPhoto = resolveLeaderPhoto(pl);
+      var ph = plPhoto ? '<img src="' + esc(plPhoto) + '" class="thumb thumb-round">' : '-';
       var autoTag = pl._autoFromLeaders ? ' <span class="badge b-slate" title="Section Hruaitute (kum kal tawh) aṭanga automatic-a lang">Auto</span>' : '';
       var editFn = pl._autoFromLeaders ? ('editAutoPastLeader(' + pl.id + ')') : ('editPastLeader(' + pl.id + ')');
       var delFn = pl._autoFromLeaders ? ('deleteLeader(' + pl.id + ')') : ('deletePastLeader(' + pl.id + ')');
