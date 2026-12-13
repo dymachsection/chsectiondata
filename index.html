@@ -1181,27 +1181,65 @@
   // =========================================================================
   // LEADER CARD HELPER
   // =========================================================================
-  function normalizeLeaderName_(name) {
-    return String(name || '').replace(/\.\s*/g, '. ').replace(/\s+/g, ' ').trim().toLowerCase();
+  function stripDiacritics_(s) {
+    var str = String(s || '');
+    if (typeof str.normalize === 'function') {
+      str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    return str;
   }
-  function leaderBaseKey_(name) {
-    var n = normalizeLeaderName_(name);
-    if (!n) return '';
-    if (/^(pu|tv\.?)\s+/.test(n)) return 'm:' + n.replace(/^(pu|tv\.?)\s+/, '');
-    if (/^(pi|nl\.?)\s+/.test(n)) return 'f:' + n.replace(/^(pi|nl\.?)\s+/, '');
-    return 'u:' + n;
+  function normalizeLeaderName_(name) {
+    return stripDiacritics_(name)
+      .toLowerCase()
+      .replace(/\(\s*(l|late)\s*\)\s*$/i, '')
+      .replace(/[.,_\-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function parseLeaderName_(name) {
+    var s = normalizeLeaderName_(name);
+    var gender = 'u';
+    var changed = true;
+    while (changed && s) {
+      changed = false;
+      var m = s.match(/^(t\s+upa|upa|pu|tv|mr|rev|pastor|pro\s+pastor)\s+(.+)$/);
+      if (m) {
+        if (gender === 'u' && /^(pu|tv|mr|upa|t\s+upa)$/.test(m[1])) gender = 'm';
+        s = m[2].trim();
+        changed = true;
+        continue;
+      }
+      var f = s.match(/^(pi|nl|mrs|ms|miss)\s+(.+)$/);
+      if (f) {
+        if (gender === 'u') gender = 'f';
+        s = f[2].trim();
+        changed = true;
+        continue;
+      }
+      var t = s.match(/^(dr|er|prof|col|maj|capt|lt|sub|hav)\s+(.+)$/);
+      if (t) {
+        s = t[2].trim();
+        changed = true;
+      }
+    }
+    return { gender: gender, core: s, compact: s.replace(/\s+/g, '') };
+  }
+  function leaderNameMatchScore_(a, b) {
+    var pa = parseLeaderName_(a);
+    var pb = parseLeaderName_(b);
+    if (!pa.core || !pb.core) return 0;
+    if (pa.gender !== 'u' && pb.gender !== 'u' && pa.gender !== pb.gender) return 0;
+    if (pa.core === pb.core) return 2;
+    if (pa.compact && pa.compact === pb.compact) return 1;
+    return 0;
   }
   function findLeaderPhotoByName(name) {
-    var exact = normalizeLeaderName_(name);
-    var base = leaderBaseKey_(name);
-    if (!exact) return '';
+    if (!normalizeLeaderName_(name)) return '';
     var pools = (portalData.leaders || []).concat(portalData.branchLeaders || [], portalData.pastLeaders || []);
     var best = null;
     pools.forEach(function (item) {
       if (!item || !item.photo || !String(item.photo).trim()) return;
-      var iExact = normalizeLeaderName_(item.name);
-      var iBase = leaderBaseKey_(item.name);
-      var matchScore = (iExact === exact) ? 2 : ((base && iBase === base) ? 1 : 0);
+      var matchScore = leaderNameMatchScore_(name, item.name);
       if (!matchScore) return;
       var termScore = parseInt(item.term, 10) || 0;
       var timeScore = Number(item.photoUpdatedAt || item.id || 0) || 0;
@@ -1601,7 +1639,7 @@
     var seen = {};
     function pushUnique(item) {
       if (!item) return;
-      var key = (String(item.term || '').trim() + '|' + normalizeLeaderName_(item.name) + '|' + String(item.post || '').trim().toLowerCase());
+      var key = (String(item.term || '').trim() + '|' + parseLeaderName_(item.name).core + '|' + String(item.post || '').trim().toLowerCase());
       if (seen[key] !== undefined) {
         if (!combined[seen[key]].photo && item.photo) combined[seen[key]] = Object.assign({}, combined[seen[key]], { photo: item.photo });
         return;

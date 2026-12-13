@@ -1768,6 +1768,16 @@
     var id = getDriveFileId(url);
     return id ? ('https://drive.google.com/uc?export=download&id=' + id) : '';
   }
+  function driveImgTag_(url, cls) {
+    if (!url) return '-';
+    var id = getDriveFileId(url);
+    if (id && /drive\.google\.com/i.test(url)) {
+      var thumb = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w400';
+      var direct = 'https://drive.google.com/uc?export=view&id=' + id;
+      return '<img src="' + esc(thumb) + '" data-direct="' + esc(direct) + '" class="' + cls + '" onerror="if(this.getAttribute(\'data-fb\')!==\'1\'){this.setAttribute(\'data-fb\',\'1\');this.src=this.getAttribute(\'data-direct\');}">';
+    }
+    return '<img src="' + esc(url) + '" class="' + cls + '">';
+  }
 
   function formatBytes(bytes) {
     var n = Number(bytes) || 0;
@@ -2480,27 +2490,65 @@
     }
   }
 
-  function normalizeLeaderName_(name) {
-    return String(name || '').replace(/\.\s*/g, '. ').replace(/\s+/g, ' ').trim().toLowerCase();
+  function stripDiacritics_(s) {
+    var str = String(s || '');
+    if (typeof str.normalize === 'function') {
+      str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    return str;
   }
-  function leaderBaseKey_(name) {
-    var n = normalizeLeaderName_(name);
-    if (!n) return '';
-    if (/^(pu|tv\.?)\s+/.test(n)) return 'm:' + n.replace(/^(pu|tv\.?)\s+/, '');
-    if (/^(pi|nl\.?)\s+/.test(n)) return 'f:' + n.replace(/^(pi|nl\.?)\s+/, '');
-    return 'u:' + n;
+  function normalizeLeaderName_(name) {
+    return stripDiacritics_(name)
+      .toLowerCase()
+      .replace(/\(\s*(l|late)\s*\)\s*$/i, '')
+      .replace(/[.,_\-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function parseLeaderName_(name) {
+    var s = normalizeLeaderName_(name);
+    var gender = 'u';
+    var changed = true;
+    while (changed && s) {
+      changed = false;
+      var m = s.match(/^(t\s+upa|upa|pu|tv|mr|rev|pastor|pro\s+pastor)\s+(.+)$/);
+      if (m) {
+        if (gender === 'u' && /^(pu|tv|mr|upa|t\s+upa)$/.test(m[1])) gender = 'm';
+        s = m[2].trim();
+        changed = true;
+        continue;
+      }
+      var f = s.match(/^(pi|nl|mrs|ms|miss)\s+(.+)$/);
+      if (f) {
+        if (gender === 'u') gender = 'f';
+        s = f[2].trim();
+        changed = true;
+        continue;
+      }
+      var t = s.match(/^(dr|er|prof|col|maj|capt|lt|sub|hav)\s+(.+)$/);
+      if (t) {
+        s = t[2].trim();
+        changed = true;
+      }
+    }
+    return { gender: gender, core: s, compact: s.replace(/\s+/g, '') };
+  }
+  function leaderNameMatchScore_(a, b) {
+    var pa = parseLeaderName_(a);
+    var pb = parseLeaderName_(b);
+    if (!pa.core || !pb.core) return 0;
+    if (pa.gender !== 'u' && pb.gender !== 'u' && pa.gender !== pb.gender) return 0;
+    if (pa.core === pb.core) return 2;
+    if (pa.compact && pa.compact === pb.compact) return 1;
+    return 0;
   }
   function findLeaderPhotoByName(name) {
-    var exact = normalizeLeaderName_(name);
-    var base = leaderBaseKey_(name);
-    if (!exact) return '';
+    if (!normalizeLeaderName_(name)) return '';
     var pools = (state.leaders || []).concat(state.branchLeaders || [], state.pastLeaders || []);
     var best = null;
     pools.forEach(function (item) {
       if (!item || !item.photo || !String(item.photo).trim()) return;
-      var iExact = normalizeLeaderName_(item.name);
-      var iBase = leaderBaseKey_(item.name);
-      var matchScore = (iExact === exact) ? 2 : ((base && iBase === base) ? 1 : 0);
+      var matchScore = leaderNameMatchScore_(name, item.name);
       if (!matchScore) return;
       var termScore = parseInt(item.term, 10) || 0;
       var timeScore = Number(item.photoUpdatedAt || item.id || 0) || 0;
@@ -2631,7 +2679,7 @@
       if (fy !== 'ALL' && String(l.term) !== String(fy)) return;
       if (q && (l.name + ' ' + l.post + ' ' + l.bialVil).toLowerCase().indexOf(q) === -1) return;
       var lPhoto = resolveLeaderPhoto(l);
-      var ph = lPhoto ? '<img src="' + esc(lPhoto) + '" class="thumb thumb-round">' : '-';
+      var ph = driveImgTag_(lPhoto, 'thumb thumb-round');
       rows.push('<tr><td><strong>' + l.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(l.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(l.post) + '</span></td><td>' + esc(l.bialVil || 'Section Pumpui') + '</td><td>' + esc(l.phone || '-') + '</td><td>' + esc(l.term || curYr) + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveLeader(' + idx + ',-1)">&uarr;</button> ' +
@@ -2790,7 +2838,7 @@
       if (fp !== 'ALL' && bl.post !== fp) return;
       if (q && (bl.name + ' ' + bl.post + ' ' + bl.phone).toLowerCase().indexOf(q) === -1) return;
       var blPhoto = resolveLeaderPhoto(bl);
-      var ph = blPhoto ? '<img src="' + esc(blPhoto) + '" class="thumb thumb-round">' : '-';
+      var ph = driveImgTag_(blPhoto, 'thumb thumb-round');
       rows.push('<tr><td><strong>' + bl.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(bl.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(bl.post) + '</span></td><td>' + esc(bl.term || curYr) + '</td><td>' + esc(bl.phone || '-') + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveBranchLeader(' + idx + ',-1)">&uarr;</button> ' +
@@ -2889,16 +2937,16 @@
     var combined = [];
     var seen = {};
     (state.pastLeaders || []).forEach(function (pl) {
-      var key = (String(pl.term || '').trim() + '|' + String(pl.name || '').trim() + '|' + String(pl.post || '').trim()).toLowerCase();
-      seen[key] = 1;
+      var key = (String(pl.term || '').trim() + '|' + parseLeaderName_(pl.name).core + '|' + String(pl.post || '').trim().toLowerCase());
+      seen[key] = combined.length;
       combined.push(Object.assign({}, pl, { _autoFromLeaders: false }));
     });
     (state.leaders || []).forEach(function (l) {
       var t = parseInt(l.term, 10);
       if (!isNaN(t) && t < curYrNum) {
-        var key = (String(l.term || '').trim() + '|' + String(l.name || '').trim() + '|' + String(l.post || '').trim()).toLowerCase();
-        if (!seen[key]) {
-          seen[key] = 1;
+        var key = (String(l.term || '').trim() + '|' + parseLeaderName_(l.name).core + '|' + String(l.post || '').trim().toLowerCase());
+        if (seen[key] === undefined) {
+          seen[key] = combined.length;
           combined.push({
             id: l.id,
             name: l.name || '',
@@ -2907,6 +2955,8 @@
             photo: l.photo || '',
             _autoFromLeaders: true
           });
+        } else if (!combined[seen[key]].photo && l.photo) {
+          combined[seen[key]].photo = l.photo;
         }
       }
     });
@@ -2947,7 +2997,7 @@
     var list = getFilteredPastLeaders();
     document.getElementById('tbodyPastLeaders').innerHTML = list.map(function (pl, i) {
       var plPhoto = resolveLeaderPhoto(pl);
-      var ph = plPhoto ? '<img src="' + esc(plPhoto) + '" class="thumb thumb-round">' : '-';
+      var ph = driveImgTag_(plPhoto, 'thumb thumb-round');
       var autoTag = pl._autoFromLeaders ? ' <span class="badge b-slate" title="Section Hruaitute (kum kal tawh) aṭanga automatic-a lang">Auto</span>' : '';
       var editFn = pl._autoFromLeaders ? ('editAutoPastLeader(' + pl.id + ')') : ('editPastLeader(' + pl.id + ')');
       var delFn = pl._autoFromLeaders ? ('deleteLeader(' + pl.id + ')') : ('deletePastLeader(' + pl.id + ')');
