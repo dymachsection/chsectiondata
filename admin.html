@@ -908,6 +908,13 @@
           <div class="row-inline" style="flex-wrap:wrap;">
             <input type="text" id="plSearch" placeholder="Hming zawnna..." style="max-width:170px;" oninput="renderPastLeaders()">
             <select id="plFiltYear" style="max-width:135px;" onchange="renderPastLeaders()"><option value="ALL">Kum (All)</option></select>
+            <select id="plFiltPost" style="max-width:165px;" onchange="renderPastLeaders()">
+              <option value="ALL">Nihna (All)</option>
+              <option value="OB_GROUP">Office Bearers (All)</option>
+              <option>Leader</option><option>Assistant Leader</option><option>Secretary</option>
+              <option>Assistant Secretary</option><option>Treasurer</option><option>Financial Secretary</option>
+              <option>Section Committee Member</option><option>Adviser</option>
+            </select>
             <button type="button" class="btn btn-gold btn-sm" onclick="printPastLeaders()">Print / PDF</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="exportPastLeadersExcel()">Excel (.xls)</button>
           </div>
@@ -2504,7 +2511,7 @@
       var idx = state.leaders.findIndex(function (x) { return Number(x.id) === Number(editId); });
       if (idx !== -1) state.leaders[idx] = rec;
     } else state.leaders.push(rec);
-    renumberLeaders(); resetLeaderForm(); saveLocal(); renderLeaders(); renderKpis(); toast('✓ Hruaitu save fel a ni!');
+    renumberLeaders(); resetLeaderForm(); saveLocal(); renderLeaders(); renderPastLeaders(); renderKpis(); toast('✓ Hruaitu save fel a ni!');
   }
 
   function renumberLeaders() {
@@ -2547,7 +2554,7 @@
   }
   function deleteLeader(id) {
     state.leaders = state.leaders.filter(function (x) { return Number(x.id) !== Number(id); });
-    renumberLeaders(); saveLocal(); renderLeaders(); renderKpis(); toast('Hruaitu paih a ni.');
+    renumberLeaders(); saveLocal(); renderLeaders(); renderPastLeaders(); renderKpis(); toast('Hruaitu paih a ni.');
   }
 
   function getActiveLeadersHeading() {
@@ -2813,24 +2820,85 @@
     state.pastLeaders = (state.pastLeaders || []).filter(function (x) { return Number(x.id) !== Number(id); });
     saveLocal(); renderPastLeaders(); toast('Hruaitu hlui record paih a ni.');
   }
+  var OB_POSTS_PAST = ['leader', 'assistant leader', 'secretary', 'assistant secretary', 'treasurer', 'financial secretary'];
+  function pastPostRank_(post) {
+    var p = String(post || '').trim().toLowerCase();
+    var idx = OB_POSTS_PAST.indexOf(p);
+    if (idx !== -1) return idx;
+    if (/committee/i.test(p)) return 10;
+    if (/adviser/i.test(p)) return 20;
+    return 30;
+  }
+  function getAllCombinedPastLeaders() {
+    var curYrNum = new Date().getFullYear();
+    var combined = [];
+    var seen = {};
+    (state.pastLeaders || []).forEach(function (pl) {
+      var key = (String(pl.term || '').trim() + '|' + String(pl.name || '').trim() + '|' + String(pl.post || '').trim()).toLowerCase();
+      seen[key] = 1;
+      combined.push(Object.assign({}, pl, { _autoFromLeaders: false }));
+    });
+    (state.leaders || []).forEach(function (l) {
+      var t = parseInt(l.term, 10);
+      if (!isNaN(t) && t < curYrNum) {
+        var key = (String(l.term || '').trim() + '|' + String(l.name || '').trim() + '|' + String(l.post || '').trim()).toLowerCase();
+        if (!seen[key]) {
+          seen[key] = 1;
+          combined.push({
+            id: l.id,
+            name: l.name || '',
+            post: l.post || '',
+            term: String(l.term),
+            photo: l.photo || '',
+            _autoFromLeaders: true
+          });
+        }
+      }
+    });
+    return combined;
+  }
+  function editAutoPastLeader(id) {
+    editLeader(id);
+    var el = document.getElementById('lFormTitle');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   function getFilteredPastLeaders() {
     var q = (document.getElementById('plSearch').value || '').trim().toLowerCase();
     var fy = document.getElementById('plFiltYear').value;
-    var list = (state.pastLeaders || []).filter(function (pl) {
+    var fpEl = document.getElementById('plFiltPost');
+    var fp = fpEl ? fpEl.value : 'ALL';
+    var list = getAllCombinedPastLeaders().filter(function (pl) {
       if (fy !== 'ALL' && String(pl.term) !== String(fy)) return false;
+      if (fp && fp !== 'ALL') {
+        var p = String(pl.post || '').trim();
+        if (fp === 'OB_GROUP') {
+          if (OB_POSTS_PAST.indexOf(p.toLowerCase()) === -1) return false;
+        } else if (p.toLowerCase() !== fp.toLowerCase()) {
+          return false;
+        }
+      }
       return !q || (pl.name + ' ' + pl.post + ' ' + pl.term).toLowerCase().indexOf(q) !== -1;
     });
-    list.sort(function (a, b) { return (parseInt(a.term, 10) || 0) - (parseInt(b.term, 10) || 0); });
+    list.sort(function (a, b) {
+      var yrDiff = (parseInt(a.term, 10) || 0) - (parseInt(b.term, 10) || 0);
+      if (yrDiff !== 0) return yrDiff;
+      var rDiff = pastPostRank_(a.post) - pastPostRank_(b.post);
+      if (rDiff !== 0) return rDiff;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
     return list;
   }
   function renderPastLeaders() {
     var list = getFilteredPastLeaders();
     document.getElementById('tbodyPastLeaders').innerHTML = list.map(function (pl, i) {
       var ph = pl.photo ? '<img src="' + esc(pl.photo) + '" class="thumb thumb-round">' : '-';
-      return '<tr><td><strong>' + (i + 1) + '</strong></td><td>' + ph + '</td><td><strong>' + esc(pl.name) + '</strong></td>' +
+      var autoTag = pl._autoFromLeaders ? ' <span class="badge b-slate" title="Section Hruaitute (kum kal tawh) aṭanga automatic-a lang">Auto</span>' : '';
+      var editFn = pl._autoFromLeaders ? ('editAutoPastLeader(' + pl.id + ')') : ('editPastLeader(' + pl.id + ')');
+      var delFn = pl._autoFromLeaders ? ('deleteLeader(' + pl.id + ')') : ('deletePastLeader(' + pl.id + ')');
+      return '<tr><td><strong>' + (i + 1) + '</strong></td><td>' + ph + '</td><td><strong>' + esc(pl.name) + '</strong>' + autoTag + '</td>' +
         '<td><span class="badge b-teal">' + esc(pl.post) + '</span></td><td><strong>' + esc(pl.term) + '</strong></td>' +
-        '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="editPastLeader(' + pl.id + ')">Edit</button> ' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="deletePastLeader(' + pl.id + ')">Paih</button></td></tr>';
+        '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="' + editFn + '">Edit</button> ' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="' + delFn + '">Paih</button></td></tr>';
     }).join('') || '<tr><td colspan="6" class="text-center">Hruaitu hluite list a la awm lo.</td></tr>';
   }
   function buildPastLeadersExportHtml() {
