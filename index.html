@@ -507,9 +507,12 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">Kum Hrang Hranga Hruaitu Hluite</h2>
-          <p class="card-sub">Office Bearers lo chelh tawh te chauh</p>
+          <p class="card-sub">Office Bearers, Section Committee Member leh Adviser lo chelh tawh te</p>
         </div>
-        <select id="pastYearFilter" onchange="renderPastLeadersOnly()" style="font-weight:800;"></select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="pastYearFilter" onchange="renderPastLeadersOnly()" style="font-weight:800;"></select>
+          <select id="pastPostFilter" onchange="renderPastLeadersOnly()" style="font-weight:800;"></select>
+        </div>
       </div>
       <div class="leaders-grid" id="gridPastLeaders"></div>
     </div>
@@ -1517,24 +1520,78 @@
     var brList = (portalData.branchLeaders || []).filter(function (l) { return String(l.term || yr) === yr; });
     document.getElementById('gridBranchLeaders').innerHTML = brList.map(function (l) { return leaderCardHtml(l, 'branch'); }).join('') || '<p style="color:var(--muted);">Dinthar Y.M.A. Hruaitute an awm lo.</p>';
 
-    // Past Leaders (Office Bearers ONLY, NO Phone, NO Bial vil)
-    var pastAll = (portalData.pastLeaders || []).concat((portalData.leaders || []).filter(function (l) { return String(l.term || yr) !== yr; }))
-      .filter(function (l) { return OB_POSTS.indexOf(String(l.post || '').toLowerCase()) !== -1; });
+    // Past Leaders (Office Bearers, Section Committee Member & Adviser — NO Phone, NO Bial vil)
+    var pastAll = getAllPastLeaders();
     var pySet = {};
     pastAll.forEach(function (l) { if (l.term) pySet[String(l.term)] = 1; });
     var pf = document.getElementById('pastYearFilter'), prevP = pf.value || 'ALL';
-    pf.innerHTML = '<option value="ALL">Kum Zawng Zawng</option>' + Object.keys(pySet).sort().reverse().map(function (y) { return '<option value="' + esc(y) + '">' + esc(y) + '</option>'; }).join('');
+    pf.innerHTML = '<option value="ALL">Kum Zawng Zawng</option>' + Object.keys(pySet).sort(function (a, b) {
+      return (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0);
+    }).map(function (y) { return '<option value="' + esc(y) + '">' + esc(y) + '</option>'; }).join('');
     pf.value = (prevP === 'ALL' || pySet[prevP]) ? prevP : 'ALL';
+
+    var stdPosts = [
+      'Leader', 'Assistant Leader', 'Secretary', 'Assistant Secretary',
+      'Treasurer', 'Financial Secretary', 'Section Committee Member', 'Adviser'
+    ];
+    var postSet = {};
+    stdPosts.forEach(function (p) { postSet[p] = 1; });
+    pastAll.forEach(function (l) {
+      var p = String(l.post || '').trim();
+      if (p) postSet[p] = 1;
+    });
+    var extraPosts = Object.keys(postSet).filter(function (p) { return stdPosts.indexOf(p) === -1; }).sort();
+    var postSel = document.getElementById('pastPostFilter');
+    if (postSel) {
+      var prevPost = postSel.value || 'ALL';
+      var postOpts = '<option value="ALL">Nihna (A vaiin)</option>' +
+        '<option value="OB_GROUP">Office Bearers (A vaiin)</option>' +
+        stdPosts.concat(extraPosts).map(function (p) {
+          return '<option value="' + esc(p) + '">' + esc(p) + '</option>';
+        }).join('');
+      postSel.innerHTML = postOpts;
+      postSel.value = (prevPost === 'ALL' || prevPost === 'OB_GROUP' || postSet[prevPost]) ? prevPost : 'ALL';
+    }
     renderPastLeadersOnly();
   }
 
+  function getAllPastLeaders() {
+    var yrNum = parseInt(curYear(), 10) || new Date().getFullYear();
+    var fromPast = (portalData.pastLeaders || []).slice();
+    var fromOldTerms = (portalData.leaders || []).filter(function (l) {
+      var t = parseInt(l.term, 10);
+      return !isNaN(t) && t < yrNum;
+    });
+    return fromPast.concat(fromOldTerms);
+  }
+
+  function pastPostRank(post) {
+    var p = String(post || '').trim().toLowerCase();
+    var obIdx = OB_POSTS.indexOf(p);
+    if (obIdx !== -1) return obIdx;
+    if (/committee/i.test(p)) return 10;
+    if (/adviser/i.test(p)) return 20;
+    return 30;
+  }
+
   function renderPastLeadersOnly() {
-    var yr = curYear();
-    var fy = document.getElementById('pastYearFilter').value || 'ALL';
-    var pastAll = (portalData.pastLeaders || []).concat((portalData.leaders || []).filter(function (l) { return String(l.term || yr) !== yr; }))
-      .filter(function (l) { return OB_POSTS.indexOf(String(l.post || '').toLowerCase()) !== -1; })
+    var fy = (document.getElementById('pastYearFilter') && document.getElementById('pastYearFilter').value) || 'ALL';
+    var fp = (document.getElementById('pastPostFilter') && document.getElementById('pastPostFilter').value) || 'ALL';
+    var pastAll = getAllPastLeaders()
       .filter(function (l) { return fy === 'ALL' || String(l.term) === fy; })
-      .sort(function (a, b) { return String(b.term || '').localeCompare(String(a.term || '')); });
+      .filter(function (l) {
+        if (fp === 'ALL') return true;
+        var p = String(l.post || '').trim();
+        if (fp === 'OB_GROUP') return OB_POSTS.indexOf(p.toLowerCase()) !== -1;
+        return p.toLowerCase() === fp.toLowerCase();
+      })
+      .sort(function (a, b) {
+        var yrDiff = (parseInt(b.term, 10) || 0) - (parseInt(a.term, 10) || 0);
+        if (yrDiff !== 0) return yrDiff;
+        var rDiff = pastPostRank(a.post) - pastPostRank(b.post);
+        if (rDiff !== 0) return rDiff;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
     document.getElementById('gridPastLeaders').innerHTML = pastAll.map(function (l) { return leaderCardHtml(l, 'past'); }).join('') || '<p style="color:var(--muted);">Hruaitu hlui record a awm lo.</p>';
   }
 
