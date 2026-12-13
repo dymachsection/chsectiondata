@@ -734,8 +734,9 @@
         <h4 style="margin:5px 0 2px;font-size:15px;" id="lbTitle"></h4>
         <p style="margin:0;font-size:12px;color:#cbd5e1;" id="lbCaption"></p>
       </div>
-      <div style="display:flex;gap:8px;">
-        <a id="lbDownload" href="#" download="photo.jpg" class="btn btn-amber btn-sm">Download</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="lbOpenFull" href="#" target="_blank" rel="noopener" class="btn btn-navy btn-sm">En Lian</a>
+        <a id="lbDownload" href="#" download="photo.jpg" class="btn btn-amber btn-sm">Download Original</a>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeLightbox()">Kh&acirc;r</button>
       </div>
     </div>
@@ -827,6 +828,57 @@
       '<text x="300" y="180" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="900" fill="#fff">' + title + '</text>' +
       '<text x="300" y="215" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#fde68a">' + sub + '</text></svg>';
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function getDriveId(url) {
+    if (!url || typeof url !== 'string') return '';
+    var m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : '';
+  }
+
+  function resolveDriveMedia(url) {
+    var s = String(url || '').trim();
+    var id = getDriveId(s);
+    if (id && /drive\.google\.com/i.test(s)) {
+      return {
+        isDrive: true,
+        fileId: id,
+        thumb: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800',
+        hd: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w2048',
+        direct: 'https://drive.google.com/uc?export=view&id=' + id,
+        viewPage: 'https://drive.google.com/file/d/' + id + '/view',
+        download: 'https://drive.google.com/uc?export=download&id=' + id
+      };
+    }
+    return {
+      isDrive: false,
+      fileId: '',
+      thumb: s,
+      hd: s,
+      direct: s,
+      viewPage: s,
+      download: s
+    };
+  }
+
+  function driveImgFallback(img) {
+    if (!img || img.getAttribute('data-fb') === '1') return;
+    var direct = img.getAttribute('data-direct');
+    if (direct && img.src !== direct) {
+      img.setAttribute('data-fb', '1');
+      img.src = direct;
+    }
+  }
+
+  function openLbFromEl(el) {
+    if (!el) return;
+    openSingleLightbox(
+      el.getAttribute('data-src') || el.src || '',
+      el.getAttribute('data-title') || '',
+      el.getAttribute('data-album') || 'Gallery',
+      el.getAttribute('data-date') || '',
+      el.getAttribute('data-cap') || ''
+    );
   }
 
   // =========================================================================
@@ -1128,7 +1180,13 @@
   // =========================================================================
   function leaderCardHtml(l, variant) {
     var init = String(l.name || 'Y').replace(/^(Pu|Pi|Tv\.|Nl\.)\s*/i, '').charAt(0).toUpperCase() || 'Y';
-    var av = l.photo ? '<img src="' + esc(l.photo) + '" class="leader-avatar" alt="' + esc(l.name) + '" />' : '<div class="leader-avatar">' + esc(init) + '</div>';
+    var av = '';
+    if (l.photo) {
+      var lm = resolveDriveMedia(l.photo);
+      av = '<img src="' + esc(lm.thumb) + '" data-direct="' + esc(lm.direct) + '" data-src="' + esc(l.photo) + '" data-title="' + esc(l.name) + '" data-album="Hruaitute" data-date="' + esc(l.term || '') + '" data-cap="' + esc(l.post || '') + '" class="leader-avatar" style="cursor:pointer;" alt="' + esc(l.name) + '" onerror="driveImgFallback(this)" onclick="openLbFromEl(this)" />';
+    } else {
+      av = '<div class="leader-avatar">' + esc(init) + '</div>';
+    }
     var badgeCls = variant === 'branch' ? 'b-blue' : (variant === 'cm' ? 'b-amber' : (variant === 'adv' ? 'b-slate' : (variant === 'past' ? 'b-teal' : 'b-green')));
     var details = '';
     if (variant !== 'branch' && variant !== 'past') {
@@ -1176,10 +1234,14 @@
       var pin = n.priority === 'Pawimawh Bik';
       var att = '';
       if (n.fileData) {
+        var nm = resolveDriveMedia(n.fileData);
         if (n.fileType === 'image' || /^data:image\//i.test(n.fileData)) {
-          att += '<img src="' + esc(n.fileData) + '" class="news-thumb" onclick="openSingleLightbox(this.src,\'' + esc(n.title).replace(/'/g,"\\'") + '\',\'Section Thuthar\',\'' + esc(dmy(n.date)) + '\',\'' + esc(n.details).replace(/'/g,"\\'") + '\')" />';
+          att += '<img src="' + esc(nm.thumb) + '" data-direct="' + esc(nm.direct) + '" data-src="' + esc(n.fileData) + '" data-title="' + esc(n.title) + '" data-album="Section Thuthar" data-date="' + esc(n.date || '') + '" data-cap="' + esc(n.details || '') + '" class="news-thumb" onerror="driveImgFallback(this)" onclick="openLbFromEl(this)" />';
+          if (nm.isDrive) att += '<a href="' + esc(nm.download) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>';
         } else {
-          att += '<a href="' + esc(n.fileData) + '" download="' + esc(n.fileName || 'attachment.pdf') + '" class="btn btn-outline btn-sm">Download PDF</a>';
+          att += nm.isDrive
+            ? '<a href="' + esc(nm.download) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download PDF</a>'
+            : '<a href="' + esc(n.fileData) + '" download="' + esc(n.fileName || 'attachment.pdf') + '" class="btn btn-outline btn-sm">Download PDF</a>';
         }
       }
       if (n.fileUrl) att += '<a href="' + esc(n.fileUrl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Attachment &#8599;</a>';
@@ -1211,8 +1273,15 @@
     var filesHtml = (portalData.danFiles || []).map(function (f) {
       var btns = '';
       if (f.fileData) {
-        if (f.fileType === 'image' || /^data:image\//i.test(f.fileData)) btns += '<button type="button" class="btn btn-outline btn-sm" onclick="openSingleLightbox(\'' + esc(f.fileData) + '\',\'' + esc(f.title).replace(/'/g,"\\'") + '\',\'YMA Dan\',\'\',\'\')">En Rawh</button>';
-        else btns += '<a href="' + esc(f.fileData) + '" download="' + esc(f.fileName || 'YMA_Dan.pdf') + '" class="btn btn-primary btn-sm">Download PDF</a>';
+        var fm = resolveDriveMedia(f.fileData);
+        if (f.fileType === 'image' || /^data:image\//i.test(f.fileData)) {
+          btns += '<button type="button" class="btn btn-outline btn-sm" data-src="' + esc(f.fileData) + '" data-title="' + esc(f.title) + '" data-album="YMA Dan" data-date="" data-cap="" onclick="openLbFromEl(this)">En Rawh</button>';
+          if (fm.isDrive) btns += '<a href="' + esc(fm.download) + '" target="_blank" rel="noopener" class="btn btn-amber btn-sm">Download Original</a>';
+        } else {
+          btns += fm.isDrive
+            ? '<a href="' + esc(fm.download) + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download PDF</a>'
+            : '<a href="' + esc(f.fileData) + '" download="' + esc(f.fileName || 'YMA_Dan.pdf') + '" class="btn btn-primary btn-sm">Download PDF</a>';
+        }
       }
       if (f.fileUrl) btns += '<a href="' + esc(f.fileUrl) + '" target="_blank" rel="noopener" class="btn btn-navy btn-sm">Open Link &#8599;</a>';
       return '<div class="rule-doc"><strong>' + esc(f.title) + '</strong><div style="display:flex;gap:6px;">' + btns + '</div></div>';
@@ -1615,9 +1684,15 @@
     document.getElementById('actGrid').innerHTML = list.map(function (a) {
       var att = '';
       if (a.fileData) {
+        var am = resolveDriveMedia(a.fileData);
         if (a.fileType === 'image' || /^data:image\//i.test(a.fileData)) {
-          att += '<img src="' + esc(a.fileData) + '" class="news-thumb" onclick="openSingleLightbox(this.src,\'' + esc(a.title).replace(/'/g,"\\'") + '\',\'Hmalakna & Sports\',\'' + esc(dmy(a.date)) + '\',\'' + esc(a.details).replace(/'/g,"\\'") + '\')" />';
-        } else att += '<a href="' + esc(a.fileData) + '" download="' + esc(a.fileName || 'file.pdf') + '" class="btn btn-outline btn-sm">Download File</a>';
+          att += '<img src="' + esc(am.thumb) + '" data-direct="' + esc(am.direct) + '" data-src="' + esc(a.fileData) + '" data-title="' + esc(a.title) + '" data-album="Hmalakna & Sports" data-date="' + esc(a.date || '') + '" data-cap="' + esc(a.details || '') + '" class="news-thumb" onerror="driveImgFallback(this)" onclick="openLbFromEl(this)" />';
+          if (am.isDrive) att += '<a href="' + esc(am.download) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>';
+        } else {
+          att += am.isDrive
+            ? '<a href="' + esc(am.download) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download File</a>'
+            : '<a href="' + esc(a.fileData) + '" download="' + esc(a.fileName || 'file.pdf') + '" class="btn btn-outline btn-sm">Download File</a>';
+        }
       }
       if (a.fileUrl) att += '<a href="' + esc(a.fileUrl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Link &#8599;</a>';
       return '<div class="act-card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:5px;"><span class="badge b-teal">' + esc(a.category || 'Hmalakna') + '</span><span style="font-size:11px;color:var(--muted);font-weight:700;">' + esc(dmy(a.date)) + '</span></div>' +
@@ -1767,7 +1842,8 @@
 
     document.getElementById('albumCoverGrid').innerHTML = order.map(function (alb) {
       var sub = all.filter(function (x) { return x.album === alb; });
-      var cov = sub.length ? '<img src="' + esc(sub[0].photo) + '" class="album-cover" alt="' + esc(alb) + '" />' : '<div class="album-ph">' + esc(alb.charAt(0)) + '</div>';
+      var covM = sub.length ? resolveDriveMedia(sub[0].photo) : null;
+      var cov = covM ? '<img src="' + esc(covM.thumb) + '" data-direct="' + esc(covM.direct) + '" class="album-cover" alt="' + esc(alb) + '" onerror="driveImgFallback(this)" />' : '<div class="album-ph">' + esc(alb.charAt(0)) + '</div>';
       return '<div class="album-card ' + (activeAlbum === alb ? 'active' : '') + '" onclick="selectAlbum(\'' + esc(alb).replace(/'/g,"\\'") + '\')">' + cov +
         '<div style="padding:9px 11px;display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;">' + esc(alb) + '</strong><span class="badge b-blue">' + sub.length + '</span></div></div>';
     }).join('');
@@ -1791,7 +1867,8 @@
     });
     lbList = list;
     document.getElementById('galGrid').innerHTML = list.map(function (it, idx) {
-      return '<div class="gal-card" onclick="openGalleryLightbox(' + idx + ')"><img src="' + esc(it.photo) + '" alt="' + esc(it.title) + '" />' +
+      var gm = resolveDriveMedia(it.photo);
+      return '<div class="gal-card" onclick="openGalleryLightbox(' + idx + ')"><img src="' + esc(gm.thumb) + '" data-direct="' + esc(gm.direct) + '" alt="' + esc(it.title) + '" onerror="driveImgFallback(this)" />' +
         '<div style="padding:10px;"><span class="badge b-amber">' + esc(it.album) + '</span><h4 style="margin:5px 0 2px;font-size:14px;">' + esc(it.title) + '</h4>' +
         (it.date ? '<div style="font-size:11px;color:var(--muted);">' + esc(dmy(it.date)) + '</div>' : '') + '</div></div>';
     }).join('') || '<p style="color:var(--muted);">He album-ah thlalak a la awm lo.</p>';
@@ -1808,13 +1885,39 @@
     document.getElementById('lightboxModal').style.display = 'flex';
   }
   function showLb(it) {
-    document.getElementById('lbImg').src = it.photo;
+    var m = resolveDriveMedia(it.photo);
+    var imgEl = document.getElementById('lbImg');
+    imgEl.onerror = function () {
+      if (m.isDrive && imgEl.src !== m.direct) {
+        imgEl.src = m.direct;
+      }
+    };
+    imgEl.src = m.hd;
     document.getElementById('lbAlbum').textContent = it.album || 'Gallery';
     document.getElementById('lbDate').textContent = it.date ? dmy(it.date) : '';
     document.getElementById('lbTitle').textContent = it.title || '';
     document.getElementById('lbCaption').textContent = it.caption || '';
+
+    var openBtn = document.getElementById('lbOpenFull');
+    if (openBtn) {
+      openBtn.href = m.isDrive ? m.viewPage : m.hd;
+      openBtn.style.display = m.hd ? 'inline-flex' : 'none';
+    }
+
     var dl = document.getElementById('lbDownload');
-    dl.href = it.photo; dl.download = (it.title || 'photo').replace(/[^a-z0-9]/gi, '_') + '.jpg';
+    if (m.isDrive) {
+      dl.href = m.download;
+      dl.target = '_blank';
+      dl.rel = 'noopener';
+      dl.removeAttribute('download');
+      dl.textContent = 'Download Original';
+    } else {
+      dl.href = m.download;
+      dl.removeAttribute('target');
+      dl.removeAttribute('rel');
+      dl.download = (it.title || 'photo').replace(/[^a-z0-9]/gi, '_') + '.jpg';
+      dl.textContent = 'Download';
+    }
   }
   function stepLightbox(dir) {
     if (lbList.length <= 1) return;

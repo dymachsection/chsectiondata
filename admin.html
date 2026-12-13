@@ -751,7 +751,7 @@
           </div>
 
           <div><label>Phone No.</label><input type="tel" id="lPhone" placeholder="98623-XXXXX"></div>
-          <div><label>Thlalak Upload (Compressed)</label><input type="file" id="lPhotoFile" accept="image/*" onchange="uploadLeaderPhoto(this)"></div>
+          <div><label>Thlalak Upload (Original - Google Drive)</label><input type="file" id="lPhotoFile" accept="image/*" onchange="uploadLeaderPhoto(this)"></div>
           <div><label>Thlalak URL (Optional)</label><input type="url" id="lPhotoUrl" placeholder="https://..."></div>
           <div style="display:flex;align-items:flex-end;justify-content:flex-end;">
             <button type="button" class="btn btn-primary" id="lSaveBtn" onclick="saveLeader()">+ Hruaitu Save Rawh</button>
@@ -819,7 +819,7 @@
           </div>
           <div><label>Phone No. (Optional)</label><input type="tel" id="blPhone" placeholder="98623-XXXXX"></div>
 
-          <div class="span-2"><label>Thlalak Upload (Optional, Compressed)</label><input type="file" id="blPhotoFile" accept="image/*" onchange="uploadBranchLeaderPhoto(this)"></div>
+          <div class="span-2"><label>Thlalak Upload (Optional, Original - Google Drive)</label><input type="file" id="blPhotoFile" accept="image/*" onchange="uploadBranchLeaderPhoto(this)"></div>
           <div class="span-2" style="display:flex;align-items:flex-end;justify-content:flex-end;">
             <button type="button" class="btn btn-navy" id="blSaveBtn" onclick="saveBranchLeader()">+ Dinthar Y.M.A. Hruaitu Save Rawh</button>
           </div>
@@ -1245,7 +1245,7 @@
             <input type="hidden" id="danFileType">
             <label>Document Title *</label>
             <input type="text" id="danDocTitle" placeholder="Chawngbawla Section Inkaihhruaina Dan 2026" style="margin-bottom:8px;">
-            <label>PDF / Image Upload (Max ~250KB; lian zawk chu URL hmang rawh)</label>
+            <label>PDF / Image Upload (Original Size - Google Drive, Max 15MB)</label>
             <input type="file" id="danFileInput" accept="image/*,.pdf" style="margin-bottom:8px;" onchange="handleAttachmentUpload(this,'danFileData','danFileName','danFileType','danFilePreview')">
             <label>Optional Google Drive / PDF URL</label>
             <input type="url" id="danDocUrl" placeholder="https://drive.google.com/..." style="margin-bottom:8px;">
@@ -1748,32 +1748,149 @@
     reader.readAsDataURL(file);
   }
 
+  // =========================================================================
+  // GOOGLE DRIVE ORIGINAL SIZE & FULL-RESOLUTION MEDIA UPLOAD HELPERS
+  // =========================================================================
+  function getDriveFileId(url) {
+    if (!url || typeof url !== 'string') return '';
+    var m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : '';
+  }
+
+  function getDriveDownloadUrl(url) {
+    var id = getDriveFileId(url);
+    return id ? ('https://drive.google.com/uc?export=download&id=' + id) : '';
+  }
+
+  function formatBytes(bytes) {
+    var n = Number(bytes) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+
+  function readImageDimensions(file, cb) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) { cb(''); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var dims = img.naturalWidth + 'x' + img.naturalHeight + 'px';
+      URL.revokeObjectURL(url);
+      cb(dims);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      cb('');
+    };
+    img.src = url;
+  }
+
+  function uploadOriginalToDrive(file, inpEl, onSuccess, onStatus) {
+    if (!file) return;
+    var maxBytes = 15 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast('⚠ File a lian lutuk (' + formatBytes(file.size) + '). 15 MB hnuai lam thlang la, a aia lian chu Google Drive URL hmang rawh.');
+      if (inpEl) inpEl.value = '';
+      return;
+    }
+
+    if (inpEl) inpEl.disabled = true;
+    var sizeText = formatBytes(file.size);
+    if (onStatus) onStatus('Google Drive-ah original file upload mek (' + sizeText + ')...');
+    toast('Google Drive-ah original file upload mek (' + sizeText + ')...');
+
+    readImageDimensions(file, function (dims) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var base64 = e.target.result;
+        var payload = JSON.stringify({
+          action: 'uploadMedia',
+          fileName: file.name || ('YMA_' + Date.now()),
+          mimeType: file.type || 'application/octet-stream',
+          base64: base64
+        });
+
+        fetchWithTimeout(getUrl(), {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        }, 90000)
+        .then(function (r) { return r.text(); })
+        .then(function (txt) {
+          var s = String(txt || '').trim();
+          if (!s || s.charAt(0) === '<') {
+            throw new Error('Code.gs Web App chhanna a dik lo (Deploy thar & Drive permission endik rawh)');
+          }
+          var res = JSON.parse(s);
+          if (!res || (!res.ok && res.status !== 'success') || !res.fileId) {
+            throw new Error((res && res.message) || 'Google Drive upload a hlawhchham');
+          }
+          var result = {
+            fileId: res.fileId,
+            fileName: res.fileName || file.name,
+            size: res.size || file.size,
+            sizeText: formatBytes(res.size || file.size),
+            dims: dims,
+            viewUrl: res.viewUrl || ('https://drive.google.com/thumbnail?id=' + res.fileId + '&sz=w2048'),
+            downloadUrl: res.downloadUrl || ('https://drive.google.com/uc?export=download&id=' + res.fileId)
+          };
+          if (onSuccess) onSuccess(result);
+        })
+        .catch(function (err) {
+          var msg = '⚠ Google Drive Upload Error: ' + (err && err.message ? err.message : String(err));
+          if (onStatus) onStatus(msg);
+          toast(msg);
+          if (inpEl) inpEl.value = '';
+        })
+        .finally(function () {
+          if (inpEl) inpEl.disabled = false;
+        });
+      };
+      reader.onerror = function () {
+        if (inpEl) { inpEl.disabled = false; inpEl.value = ''; }
+        toast('⚠ File chhiar theih a ni lo.');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function handleAttachmentUpload(inp, dataId, nameId, typeId, previewId) {
     if (!inp.files || !inp.files[0]) return;
     var f = inp.files[0];
     var pv = document.getElementById(previewId);
-    if (f.type && f.type.indexOf('image/') === 0) {
-      compressImage(f, 700, 0.75, function (b64) {
-        document.getElementById(dataId).value = b64;
-        document.getElementById(nameId).value = f.name;
-        document.getElementById(typeId).value = 'image';
-        if (pv) pv.innerHTML = '<img src="' + b64 + '" class="thumb"> <span>' + esc(f.name) + ' (Compressed)</span>';
-      });
-    } else {
-      if (f.size > 260000) {
-        toast('File a lian lutuk (>250KB). Google Drive URL zawk dah rawh.');
-        inp.value = '';
-        return;
+    var isImg = !!(f.type && f.type.indexOf('image/') === 0);
+
+    uploadOriginalToDrive(
+      f,
+      inp,
+      function (res) {
+        var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+        if (isImg) {
+          document.getElementById(dataId).value = res.viewUrl;
+          document.getElementById(nameId).value = f.name;
+          document.getElementById(typeId).value = 'image';
+          if (pv) {
+            pv.innerHTML = '<img src="' + esc(res.viewUrl) + '" class="thumb"> ' +
+              '<span><strong>' + esc(f.name) + '</strong> (Original HD: ' + esc(meta) + ')</span> ' +
+              '<a href="' + esc(res.downloadUrl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>';
+          }
+          toast('✓ Thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
+        } else {
+          document.getElementById(dataId).value = res.downloadUrl;
+          document.getElementById(nameId).value = f.name;
+          document.getElementById(typeId).value = 'pdf';
+          if (pv) {
+            pv.innerHTML = '<span class="badge b-blue">PDF Original Ready: ' + esc(f.name) + ' (' + esc(res.sizeText) + ')</span> ' +
+              '<a href="' + esc(res.downloadUrl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download PDF</a>';
+          }
+          toast('✓ PDF original (' + res.sizeText + ') Google Drive-ah upload fel a ni!');
+        }
+      },
+      function (statusMsg) {
+        if (pv) pv.innerHTML = '<span class="badge b-amber">' + esc(statusMsg) + '</span>';
       }
-      var r = new FileReader();
-      r.onload = function (e) {
-        document.getElementById(dataId).value = e.target.result;
-        document.getElementById(nameId).value = f.name;
-        document.getElementById(typeId).value = 'pdf';
-        if (pv) pv.innerHTML = '<span class="badge b-blue">PDF Ready: ' + esc(f.name) + '</span>';
-      };
-      r.readAsDataURL(f);
-    }
+    );
   }
 
   // =========================================================================
@@ -2168,9 +2285,10 @@
 
   function uploadDeathPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
-    compressImage(inp.files[0], 360, 0.78, function (b64) {
-      document.getElementById('dPhotoData').value = b64;
-      toast('✓ Mitthi thlalak load fel a ni.');
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      document.getElementById('dPhotoData').value = res.viewUrl;
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Mitthi thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
     });
   }
 
@@ -2357,9 +2475,11 @@
 
   function uploadLeaderPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
-    compressImage(inp.files[0], 300, 0.78, function (b64) {
-      document.getElementById('lPhotoData').value = b64;
-      toast('✓ Hruaitu thlalak load fel a ni.');
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      document.getElementById('lPhotoData').value = res.viewUrl;
+      document.getElementById('lPhotoUrl').value = res.viewUrl;
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Hruaitu thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
     });
   }
 
@@ -2496,9 +2616,10 @@
 
   function uploadBranchLeaderPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
-    compressImage(inp.files[0], 300, 0.78, function (b64) {
-      document.getElementById('blPhotoData').value = b64;
-      toast('✓ Dinthar Y.M.A. Hruaitu thlalak load fel a ni.');
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      document.getElementById('blPhotoData').value = res.viewUrl;
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Dinthar Y.M.A. Hruaitu thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
     });
   }
 
@@ -2644,9 +2765,10 @@
   // --- SECTION C: HRUAITU HLUITE (NO PHONE NO., NO BIAL VIL) ---
   function uploadPastLeaderPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
-    compressImage(inp.files[0], 300, 0.78, function (b64) {
-      document.getElementById('plPhotoData').value = b64;
-      toast('✓ Hruaitu hlui thlalak load fel a ni.');
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      document.getElementById('plPhotoData').value = res.viewUrl;
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Hruaitu hlui thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
     });
   }
   function savePastLeader() {
@@ -3117,7 +3239,8 @@
   function renderNews() {
     document.getElementById('newsList').innerHTML = (state.news || []).map(function (n) {
       var pin = n.priority === 'Pawimawh Bik';
-      var att = n.fileData ? (n.fileType === 'image' ? '<img src="' + n.fileData + '" class="thumb" style="margin-top:6px;">' : '<div style="margin-top:6px;"><span class="badge b-blue">PDF: ' + esc(n.fileName || 'Document') + '</span></div>') : '';
+      var nDl = getDriveDownloadUrl(n.fileData);
+      var att = n.fileData ? (n.fileType === 'image' ? '<div class="att-preview"><img src="' + esc(n.fileData) + '" class="thumb">' + (nDl ? ' <a href="' + esc(nDl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>' : '') + '</div>' : '<div style="margin-top:6px;">' + (nDl ? '<a href="' + esc(nDl) + '" target="_blank" rel="noopener" class="badge b-blue" style="text-decoration:none;">PDF: ' + esc(n.fileName || 'Document') + ' (Download)</a>' : '<span class="badge b-blue">PDF: ' + esc(n.fileName || 'Document') + '</span>') + '</div>') : '';
       var lnk = n.fileUrl ? '<div style="margin-top:4px;"><a href="' + esc(n.fileUrl) + '" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;">Attachment Link &rarr;</a></div>' : '';
       return '<div class="item-box ' + (pin ? 'pinned' : '') + '"><div class="flex-between"><div>' +
         (pin ? '<span class="badge b-amber">Pawimawh Bik</span> ' : '<span class="badge b-blue">Pangngai</span> ') +
@@ -3179,7 +3302,8 @@
   }
   function renderActivities() {
     document.getElementById('actList').innerHTML = (state.activities || []).map(function (a) {
-      var att = a.fileData ? (a.fileType === 'image' ? '<img src="' + a.fileData + '" class="thumb" style="margin-top:6px;">' : '<div style="margin-top:6px;"><span class="badge b-blue">PDF: ' + esc(a.fileName || 'File') + '</span></div>') : '';
+      var aDl = getDriveDownloadUrl(a.fileData);
+      var att = a.fileData ? (a.fileType === 'image' ? '<div class="att-preview"><img src="' + esc(a.fileData) + '" class="thumb">' + (aDl ? ' <a href="' + esc(aDl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>' : '') + '</div>' : '<div style="margin-top:6px;">' + (aDl ? '<a href="' + esc(aDl) + '" target="_blank" rel="noopener" class="badge b-blue" style="text-decoration:none;">PDF: ' + esc(a.fileName || 'File') + ' (Download)</a>' : '<span class="badge b-blue">PDF: ' + esc(a.fileName || 'File') + '</span>') + '</div>') : '';
       var lnk = a.fileUrl ? '<div style="margin-top:4px;"><a href="' + esc(a.fileUrl) + '" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;">Attachment Link &rarr;</a></div>' : '';
       return '<div class="item-box"><div class="flex-between"><div><span class="badge b-teal">' + esc(a.category) + '</span> <strong>' + esc(a.title) + '</strong> <span style="font-size:11px;color:var(--muted);">(' + esc(dmy(a.date)) + ')</span></div>' +
         '<div class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="editActivity(' + a.id + ')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity(' + a.id + ')">Paih</button></div></div>' +
@@ -3204,9 +3328,10 @@
   }
   function uploadGalleryPhoto(inp) {
     if (!inp.files || !inp.files[0]) return;
-    compressImage(inp.files[0], 640, 0.76, function (b64) {
-      document.getElementById('galPhotoData').value = b64;
-      toast('✓ Thlalak load fel a ni.');
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      document.getElementById('galPhotoData').value = res.viewUrl;
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Gallery thlalak original (' + meta + ') Google Drive-ah upload fel a ni!');
     });
   }
   function saveGalleryPhoto() {
@@ -3243,10 +3368,13 @@
     var flt = gf.value;
     var list = (state.gallery || []).filter(function (g) { return flt === 'ALL' || g.album === flt; });
     document.getElementById('galleryGrid').innerHTML = list.map(function (g) {
+      var gDl = getDriveDownloadUrl(g.photo);
       return '<div class="gal-card"><img src="' + esc(g.photo) + '"><div class="gal-body"><span class="badge b-blue">' + esc(g.album) + '</span>' +
         '<div style="font-weight:800;margin:4px 0 2px;">' + esc(g.title || g.caption) + '</div>' +
         (g.caption ? '<div style="font-size:11px;color:#334155;">' + esc(g.caption) + '</div>' : '') +
-        '<div class="flex-between" style="margin-top:4px;"><span style="font-size:10px;color:var(--muted);">' + esc(dmy(g.date)) + '</span><button type="button" class="btn btn-danger btn-sm" onclick="deleteGalleryPhoto(' + g.id + ')">Paih</button></div></div></div>';
+        '<div class="flex-between" style="margin-top:4px;"><span style="font-size:10px;color:var(--muted);">' + esc(dmy(g.date)) + '</span><div class="row-inline">' +
+        (gDl ? '<a href="' + esc(gDl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Original</a>' : '') +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteGalleryPhoto(' + g.id + ')">Paih</button></div></div></div></div>';
     }).join('') || '<p style="color:var(--muted);font-size:12px;">Gallery thlalak a la awm lo.</p>';
   }
 
@@ -3305,7 +3433,7 @@
 
     document.getElementById('danFilesList').innerHTML = (state.danFiles || []).map(function (f) {
       return '<div class="item-box"><div class="flex-between"><strong>' + esc(f.title) + '</strong><button type="button" class="btn btn-danger btn-sm" onclick="deleteDanFile(' + f.id + ')">Paih</button></div>' +
-        (f.fileData ? (f.fileType === 'image' ? '<img src="' + f.fileData + '" class="thumb" style="margin-top:5px;">' : '<span class="badge b-blue" style="margin-top:4px;">PDF: ' + esc(f.fileName || 'Document') + '</span>') : '') +
+        (f.fileData ? (function () { var fDl = getDriveDownloadUrl(f.fileData); return f.fileType === 'image' ? '<div class="att-preview"><img src="' + esc(f.fileData) + '" class="thumb">' + (fDl ? ' <a href="' + esc(fDl) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download Original</a>' : '') + '</div>' : (fDl ? '<div style="margin-top:4px;"><a href="' + esc(fDl) + '" target="_blank" rel="noopener" class="badge b-blue" style="text-decoration:none;">PDF: ' + esc(f.fileName || 'Document') + ' (Download)</a></div>' : '<span class="badge b-blue" style="margin-top:4px;">PDF: ' + esc(f.fileName || 'Document') + '</span>'); })() : '') +
         (f.fileUrl ? '<div style="margin-top:4px;"><a href="' + esc(f.fileUrl) + '" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;">Open Link &rarr;</a></div>' : '') + '</div>';
     }).join('') || '<p style="font-size:12px;color:var(--muted);">Dan document a la awm lo.</p>';
   }
