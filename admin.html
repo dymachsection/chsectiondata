@@ -178,6 +178,24 @@
 
   /* Tables & Badges */
   .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .table-scroll-box { max-height: 460px; overflow-y: auto; overflow-x: auto; }
+  .table-scroll-box thead th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 var(--border); }
+  .pager-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .pager-info { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .pager-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .pg-btn {
+    min-width: 32px; height: 32px; padding: 0 9px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .pg-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .pg-btn.active { background: var(--navy); color: #fde68a; border-color: var(--navy); }
+  .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .pg-dots { padding: 0 4px; font-weight: 800; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
   th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
   th { background: #f1f5f9; font-weight: 800; color: #1e293b; white-space: nowrap; }
@@ -816,9 +834,9 @@
         <div class="flex-between" style="margin-bottom:10px;">
           <h3 class="card-title" id="leadersListHeading" style="margin:0;">Kum 2026-a Chawngbawla Section Hruaitute</h3>
           <div class="row-inline" style="flex-wrap:wrap;">
-            <input type="text" id="lSearch" placeholder="Hming / Nihna..." style="max-width:165px;" oninput="renderLeaders()">
-            <select id="lFiltYear" style="max-width:155px;" onchange="renderLeaders()"><option value="ALL">Kum Zawng Zawng</option></select>
-            <select id="lFiltBial" style="max-width:145px;" onchange="renderLeaders()">
+            <input type="text" id="lSearch" placeholder="Hming / Nihna..." style="max-width:165px;" oninput="lPage=1;renderLeaders()">
+            <select id="lFiltYear" style="max-width:155px;" onchange="lPage=1;renderLeaders()"><option value="ALL">Kum Zawng Zawng</option></select>
+            <select id="lFiltBial" style="max-width:145px;" onchange="lPage=1;renderLeaders()">
               <option value="ALL">Bial vil (All)</option><option>Section Pumpui</option>
               <option>Bial 1</option><option>Bial 2</option><option>Bial 3</option><option>Bial 4</option><option>Bial 5</option>
               <option>Bial 6</option><option>Bial 7</option><option>Bial 8</option><option>Bial 9</option><option>Bial 10</option>
@@ -827,7 +845,7 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="exportLeadersExcel()">Excel (.xls)</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll-box" id="wrapLeaders">
           <table>
             <thead>
               <tr><th style="width:60px;">Sl. No.</th><th>Thlalak</th><th>Hming</th><th>Nihna / Post</th><th>Bial vil</th><th>Phone No.</th><th>Kum / Term</th><th>Order / Action</th></tr>
@@ -835,6 +853,7 @@
             <tbody id="tbodyLeaders"></tbody>
           </table>
         </div>
+        <div class="pager-bar hidden" id="pagerLeaders"></div>
       </div>
 
       <!-- SECTION B: DINTHAR Y.M.A. HRUAITUTE DAH LUHNA (NO BIAL VIL) -->
@@ -883,9 +902,9 @@
         <div class="flex-between" style="margin-bottom:10px;">
           <h3 class="card-title" id="branchLeadersListHeading" style="margin:0;">Kum 2026-a Dinthar Y.M.A. Hruaitute</h3>
           <div class="row-inline" style="flex-wrap:wrap;">
-            <input type="text" id="blSearch" placeholder="Hming / Nihna..." style="max-width:165px;" oninput="renderBranchLeaders()">
-            <select id="blFiltYear" style="max-width:155px;" onchange="renderBranchLeaders()"><option value="ALL">Kum Zawng Zawng</option></select>
-            <select id="blFiltPost" style="max-width:170px;" onchange="renderBranchLeaders()">
+            <input type="text" id="blSearch" placeholder="Hming / Nihna..." style="max-width:165px;" oninput="blPage=1;renderBranchLeaders()">
+            <select id="blFiltYear" style="max-width:155px;" onchange="blPage=1;renderBranchLeaders()"><option value="ALL">Kum Zawng Zawng</option></select>
+            <select id="blFiltPost" style="max-width:170px;" onchange="blPage=1;renderBranchLeaders()">
               <option value="ALL">Nihna / Post (All)</option>
               <option>President</option>
               <option>Vice President</option>
@@ -900,7 +919,7 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="exportBranchLeadersExcel()">Excel (.xls)</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll-box" id="wrapBranchLeaders">
           <table>
             <thead>
               <tr>
@@ -916,6 +935,7 @@
             <tbody id="tbodyBranchLeaders"></tbody>
           </table>
         </div>
+        <div class="pager-bar hidden" id="pagerBranchLeaders"></div>
       </div>
 
       <!-- SECTION C: HRUAITU HLUITE DAH LUHNA -->
@@ -959,9 +979,9 @@
         <div class="flex-between" style="margin-bottom:10px;">
           <h3 class="card-title" style="margin:0;">Hruaitu Hluite List</h3>
           <div class="row-inline" style="flex-wrap:wrap;">
-            <input type="text" id="plSearch" placeholder="Hming zawnna..." style="max-width:170px;" oninput="renderPastLeaders()">
-            <select id="plFiltYear" style="max-width:135px;" onchange="renderPastLeaders()"><option value="ALL">Kum (All)</option></select>
-            <select id="plFiltPost" style="max-width:165px;" onchange="renderPastLeaders()">
+            <input type="text" id="plSearch" placeholder="Hming zawnna..." style="max-width:170px;" oninput="plPage=1;renderPastLeaders()">
+            <select id="plFiltYear" style="max-width:135px;" onchange="plPage=1;renderPastLeaders()"><option value="ALL">Kum (All)</option></select>
+            <select id="plFiltPost" style="max-width:165px;" onchange="plPage=1;renderPastLeaders()">
               <option value="ALL">Nihna (All)</option>
               <option value="OB_GROUP">Office Bearers (All)</option>
               <option>Leader</option><option>Assistant Leader</option><option>Secretary</option>
@@ -972,7 +992,7 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="exportPastLeadersExcel()">Excel (.xls)</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll-box" id="wrapPastLeaders">
           <table>
             <thead>
               <tr>
@@ -987,6 +1007,7 @@
             <tbody id="tbodyPastLeaders"></tbody>
           </table>
         </div>
+        <div class="pager-bar hidden" id="pagerPastLeaders"></div>
       </div>
     </section>
 
@@ -2785,6 +2806,55 @@
     return 'Kum ' + activeYear + '-a Chawngbawla Section Hruaitute';
   }
 
+  var ADMIN_LEADERS_PER_PAGE = 30;
+  var lPage = 1;
+  var blPage = 1;
+  var plPage = 1;
+
+  function buildAdminPagerHtml_(curPage, totalPages, totalItems, perPage, onClickFnName) {
+    if (totalItems <= 0 || totalPages <= 1) return '';
+    var startIdx = ((curPage - 1) * perPage) + 1;
+    var endIdx = Math.min(totalItems, curPage * perPage);
+    var pages = [];
+    for (var p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || (p >= curPage - 1 && p <= curPage + 1)) {
+        pages.push(p);
+      } else if (pages[pages.length - 1] !== '...') {
+        pages.push('...');
+      }
+    }
+    var btns = '<button type="button" class="pg-btn" ' + (curPage <= 1 ? 'disabled' : 'onclick="' + onClickFnName + '(' + (curPage - 1) + ')"') + '>&lsaquo; Hma</button>';
+    pages.forEach(function (item) {
+      if (item === '...') {
+        btns += '<span class="pg-dots">&hellip;</span>';
+      } else {
+        btns += '<button type="button" class="pg-btn ' + (item === curPage ? 'active' : '') + '" onclick="' + onClickFnName + '(' + item + ')">' + item + '</button>';
+      }
+    });
+    btns += '<button type="button" class="pg-btn" ' + (curPage >= totalPages ? 'disabled' : 'onclick="' + onClickFnName + '(' + (curPage + 1) + ')"') + '>Dawt &rsaquo;</button>';
+    return '<span class="pager-info">Page ' + curPage + ' / ' + totalPages + ' (' + startIdx + '&ndash;' + endIdx + ' / ' + totalItems + ')</span>' +
+      '<div class="pager-btns">' + btns + '</div>';
+  }
+
+  function goLeadersPage(p) {
+    lPage = p;
+    renderLeaders();
+    var w = document.getElementById('wrapLeaders');
+    if (w) w.scrollTop = 0;
+  }
+  function goBranchLeadersPage(p) {
+    blPage = p;
+    renderBranchLeaders();
+    var w = document.getElementById('wrapBranchLeaders');
+    if (w) w.scrollTop = 0;
+  }
+  function goPastLeadersPage(p) {
+    plPage = p;
+    renderPastLeaders();
+    var w = document.getElementById('wrapPastLeaders');
+    if (w) w.scrollTop = 0;
+  }
+
   function renderLeaders() {
     renumberLeaders();
     var curYr = new Date().getFullYear();
@@ -2801,21 +2871,39 @@
     var q = (document.getElementById('lSearch').value || '').trim().toLowerCase();
     var fb = document.getElementById('lFiltBial').value;
     var fy = yf.value;
-    var rows = [];
+    var matched = [];
     (state.leaders || []).forEach(function (l, idx) {
       if (fb !== 'ALL' && l.bialVil !== fb) return;
       if (fy !== 'ALL' && String(l.term) !== String(fy)) return;
       if (q && (l.name + ' ' + l.post + ' ' + l.bialVil).toLowerCase().indexOf(q) === -1) return;
+      matched.push({ l: l, idx: idx });
+    });
+
+    var total = matched.length;
+    var totalPages = Math.max(1, Math.ceil(total / ADMIN_LEADERS_PER_PAGE));
+    if (lPage > totalPages) lPage = totalPages;
+    if (lPage < 1) lPage = 1;
+    var start = (lPage - 1) * ADMIN_LEADERS_PER_PAGE;
+    var slice = matched.slice(start, start + ADMIN_LEADERS_PER_PAGE);
+
+    var rows = slice.map(function (entry) {
+      var l = entry.l, idx = entry.idx;
       var lPhoto = resolveLeaderPhoto(l);
       var ph = driveImgTag_(lPhoto, 'thumb thumb-round');
-      rows.push('<tr><td><strong>' + l.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(l.name) + '</strong></td>' +
+      return '<tr><td><strong>' + l.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(l.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(l.post) + '</span></td><td>' + esc(l.bialVil || 'Section Pumpui') + '</td><td>' + esc(l.phone || '-') + '</td><td>' + esc(l.term || curYr) + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveLeader(' + idx + ',-1)">&uarr;</button> ' +
         '<button type="button" class="btn btn-outline btn-sm" onclick="moveLeader(' + idx + ',1)">&darr;</button> ' +
         '<button type="button" class="btn btn-outline btn-sm" onclick="editLeader(' + l.id + ')">Edit</button> ' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader(' + l.id + ')">Paih</button></td></tr>');
+        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader(' + l.id + ')">Paih</button></td></tr>';
     });
     document.getElementById('tbodyLeaders').innerHTML = rows.join('') || '<tr><td colspan="8" class="text-center">Hruaitute list a awm lo.</td></tr>';
+    var pager = document.getElementById('pagerLeaders');
+    if (pager) {
+      var pHtml = buildAdminPagerHtml_(lPage, totalPages, total, ADMIN_LEADERS_PER_PAGE, 'goLeadersPage');
+      pager.innerHTML = pHtml;
+      pager.classList.toggle('hidden', !pHtml);
+    }
   }
   function buildLeadersExportHtml() {
     var heading = getActiveLeadersHeading();
@@ -2960,21 +3048,39 @@
     var q = (document.getElementById('blSearch').value || '').trim().toLowerCase();
     var fy = yf.value;
     var fp = document.getElementById('blFiltPost').value;
-    var rows = [];
+    var matched = [];
     (state.branchLeaders || []).forEach(function (bl, idx) {
       if (fy !== 'ALL' && String(bl.term) !== String(fy)) return;
       if (fp !== 'ALL' && bl.post !== fp) return;
       if (q && (bl.name + ' ' + bl.post + ' ' + bl.phone).toLowerCase().indexOf(q) === -1) return;
+      matched.push({ bl: bl, idx: idx });
+    });
+
+    var total = matched.length;
+    var totalPages = Math.max(1, Math.ceil(total / ADMIN_LEADERS_PER_PAGE));
+    if (blPage > totalPages) blPage = totalPages;
+    if (blPage < 1) blPage = 1;
+    var start = (blPage - 1) * ADMIN_LEADERS_PER_PAGE;
+    var slice = matched.slice(start, start + ADMIN_LEADERS_PER_PAGE);
+
+    var rows = slice.map(function (entry) {
+      var bl = entry.bl, idx = entry.idx;
       var blPhoto = resolveLeaderPhoto(bl);
       var ph = driveImgTag_(blPhoto, 'thumb thumb-round');
-      rows.push('<tr><td><strong>' + bl.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(bl.name) + '</strong></td>' +
+      return '<tr><td><strong>' + bl.slNo + '</strong></td><td>' + ph + '</td><td><strong>' + esc(bl.name) + '</strong></td>' +
         '<td><span class="badge b-blue">' + esc(bl.post) + '</span></td><td>' + esc(bl.term || curYr) + '</td><td>' + esc(bl.phone || '-') + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="moveBranchLeader(' + idx + ',-1)">&uarr;</button> ' +
         '<button type="button" class="btn btn-outline btn-sm" onclick="moveBranchLeader(' + idx + ',1)">&darr;</button> ' +
         '<button type="button" class="btn btn-outline btn-sm" onclick="editBranchLeader(' + bl.id + ')">Edit</button> ' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteBranchLeader(' + bl.id + ')">Paih</button></td></tr>');
+        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteBranchLeader(' + bl.id + ')">Paih</button></td></tr>';
     });
     document.getElementById('tbodyBranchLeaders').innerHTML = rows.join('') || '<tr><td colspan="7" class="text-center">Dinthar Y.M.A. Hruaitute list a awm lo.</td></tr>';
+    var pager = document.getElementById('pagerBranchLeaders');
+    if (pager) {
+      var pHtml = buildAdminPagerHtml_(blPage, totalPages, total, ADMIN_LEADERS_PER_PAGE, 'goBranchLeadersPage');
+      pager.innerHTML = pHtml;
+      pager.classList.toggle('hidden', !pHtml);
+    }
   }
 
   function buildBranchLeadersExportHtml() {
@@ -3143,18 +3249,32 @@
   }
   function renderPastLeaders() {
     var list = getFilteredPastLeaders();
-    document.getElementById('tbodyPastLeaders').innerHTML = list.map(function (pl, i) {
+    var total = list.length;
+    var totalPages = Math.max(1, Math.ceil(total / ADMIN_LEADERS_PER_PAGE));
+    if (plPage > totalPages) plPage = totalPages;
+    if (plPage < 1) plPage = 1;
+    var start = (plPage - 1) * ADMIN_LEADERS_PER_PAGE;
+    var slice = list.slice(start, start + ADMIN_LEADERS_PER_PAGE);
+
+    document.getElementById('tbodyPastLeaders').innerHTML = slice.map(function (pl, i) {
       var plPhoto = resolveLeaderPhoto(pl);
       var ph = driveImgTag_(plPhoto, 'thumb thumb-round');
       var autoTag = pl._autoFromLeaders ? ' <span class="badge b-slate" title="Section Hruaitute (kum kal tawh) aṭanga automatic-a lang">Auto</span>' : '';
       var editFn = pl._autoFromLeaders ? ('editAutoPastLeader(' + pl.id + ')') : ('editPastLeader(' + pl.id + ')');
       var delFn = pl._autoFromLeaders ? ('deleteLeader(' + pl.id + ')') : ('deletePastLeader(' + pl.id + ')');
       var noteHtml = (pl.termNote && String(pl.termNote).trim()) ? '<div style="font-size:11px;color:#0f766e;font-weight:700;margin-top:2px;">' + esc(String(pl.termNote).trim()) + '</div>' : '';
-      return '<tr><td><strong>' + (i + 1) + '</strong></td><td>' + ph + '</td><td><strong>' + esc(pl.name) + '</strong>' + autoTag + '</td>' +
+      return '<tr><td><strong>' + (start + i + 1) + '</strong></td><td>' + ph + '</td><td><strong>' + esc(pl.name) + '</strong>' + autoTag + '</td>' +
         '<td><span class="badge b-teal">' + esc(pl.post) + '</span></td><td><strong>' + esc(pl.term) + '</strong>' + noteHtml + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="' + editFn + '">Edit</button> ' +
         '<button type="button" class="btn btn-danger btn-sm" onclick="' + delFn + '">Paih</button></td></tr>';
     }).join('') || '<tr><td colspan="6" class="text-center">Hruaitu hluite list a la awm lo.</td></tr>';
+
+    var pager = document.getElementById('pagerPastLeaders');
+    if (pager) {
+      var pHtml = buildAdminPagerHtml_(plPage, totalPages, total, ADMIN_LEADERS_PER_PAGE, 'goPastLeadersPage');
+      pager.innerHTML = pHtml;
+      pager.classList.toggle('hidden', !pHtml);
+    }
   }
   function buildPastLeadersExportHtml() {
     var list = getFilteredPastLeaders();
