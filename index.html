@@ -364,16 +364,6 @@
       </div>
     </div>
 
-    <div class="card" style="border-top:4px solid #f59e0b;">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Section Thuthar</h2>
-          <p class="card-sub">Hriattirna leh thuthar pawimawh te</p>
-        </div>
-      </div>
-      <div id="homeNewsList"></div>
-    </div>
-
     <div class="card">
       <div class="card-header">
         <div>
@@ -393,6 +383,20 @@
         </div>
       </div>
       <div class="leaders-grid" id="homeBranchLeadersGrid"></div>
+    </div>
+
+    <div class="card" id="cardHomeNews" style="border-top:4px solid #f59e0b;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="homeNewsTitle">Section Thuthar</h2>
+          <p class="card-sub" id="homeNewsSub">Hriattirna leh thuthar pawimawh te</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="homeNewsYear" onchange="_homeNewsYearTouched=true;homeNewsPage=1;renderHomeNewsOnly()" style="font-weight:800;"></select>
+        </div>
+      </div>
+      <div id="homeNewsList"></div>
+      <div class="pager-bar hidden" id="pagerHomeNews"></div>
     </div>
 
     <div class="card">
@@ -1400,32 +1404,89 @@
   // =========================================================================
   // TAB 1: HOME
   // =========================================================================
-  function renderHomeTab() {
+  var NEWS_PER_PAGE = 5;
+  var homeNewsPage = 1;
+  var _homeNewsYearTouched = false;
+
+  function extractNewsYear_(n) {
+    var s = String((n && n.date) || '').trim();
+    var m = s.match(/(19|20)\d{2}/);
+    return m ? m[0] : '';
+  }
+
+  function initHomeNewsYearSel_() {
+    var sel = document.getElementById('homeNewsYear');
+    if (!sel) return curYear();
     var yr = curYear();
-    var profs = portalData.profiles || [];
-    var hh = {}, m = 0, f = 0, yma = 0, living = 0;
-    profs.forEach(function (p) {
-      var h = String(p.houseNo || '').trim().toUpperCase();
-      if (h) hh[h] = 1;
-      if (p.status !== 'Famta') { living++; if (p.gender === 'Hmeichhia') f++; else m++; }
-      if (p.ymaMember === 'Aw' || p.ymaMember === 'Ni') yma++;
+    var prev = sel.value;
+    var yrs = {};
+    yrs[yr] = 1;
+    (portalData.news || []).forEach(function (n) {
+      var y = extractNewsYear_(n);
+      if (y) yrs[y] = 1;
     });
-    var deaths = portalData.deaths || [];
-    var rc = deaths.filter(function (d) { return d.ruangchhuak === 'Ruangchhuak'; }).length;
+    var sorted = Object.keys(yrs).sort(function (a, b) {
+      return (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0);
+    });
+    sel.innerHTML = sorted.map(function (y) {
+      var lbl = y === yr ? ('Kum ' + y + ' (Tun Kum)') : ('Kum ' + y + ' (Archive)');
+      return '<option value="' + esc(y) + '">' + esc(lbl) + '</option>';
+    }).join('') + '<option value="ALL">Kum Zawng Zawng</option>';
 
-    document.getElementById('kpiFamilies').textContent = Object.keys(hh).length;
-    document.getElementById('kpiMembers').textContent = living;
-    document.getElementById('kpiGenderSub').textContent = 'Mipa: ' + m + ' • Hmeichhia: ' + f;
-    document.getElementById('kpiYma').textContent = yma;
-    document.getElementById('kpiMitthi').textContent = deaths.length;
-    document.getElementById('kpiMitthiSub').textContent = 'Ruangchhuak: ' + rc;
+    if (_homeNewsYearTouched && (prev === 'ALL' || yrs[prev])) {
+      sel.value = prev;
+    } else {
+      sel.value = yr;
+    }
+    return sel.value;
+  }
 
-    // Section Thuthar (Pawimawh Bik pinned first)
-    var news = (portalData.news || []).slice().sort(function (a, b) {
+  function goHomeNewsPage(p) {
+    homeNewsPage = p;
+    renderHomeNewsOnly();
+    var el = document.getElementById('cardHomeNews');
+    if (el && el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderHomeNewsOnly() {
+    var yr = curYear();
+    var selYr = initHomeNewsYearSel_();
+    var titleEl = document.getElementById('homeNewsTitle');
+    var subEl = document.getElementById('homeNewsSub');
+    if (titleEl) {
+      titleEl.textContent = selYr === 'ALL' ? 'Section Thuthar (Kum Zawng Zawng)' : ('Section Thuthar — ' + selYr);
+    }
+    if (subEl) {
+      if (selYr === 'ALL') {
+        subEl.textContent = 'Kum hrang hranga hriattirna leh thuthar pawimawh te';
+      } else if (selYr !== yr) {
+        subEl.textContent = 'Kum ' + selYr + ' Section Thuthar Archive';
+      } else {
+        subEl.textContent = 'Hriattirna leh thuthar pawimawh te';
+      }
+    }
+
+    var news = (portalData.news || []).filter(function (n) {
+      if (selYr === 'ALL') return true;
+      var ny = extractNewsYear_(n);
+      return ny ? (ny === selYr) : (selYr === yr);
+    }).sort(function (a, b) {
       var pa = a.priority === 'Pawimawh Bik' ? 0 : 1, pb = b.priority === 'Pawimawh Bik' ? 0 : 1;
       return pa !== pb ? pa - pb : String(b.date || '').localeCompare(String(a.date || ''));
     });
-    document.getElementById('homeNewsList').innerHTML = news.map(function (n) {
+
+    var total = news.length;
+    var totalPages = Math.max(1, Math.ceil(total / NEWS_PER_PAGE));
+    if (homeNewsPage > totalPages) homeNewsPage = totalPages;
+    if (homeNewsPage < 1) homeNewsPage = 1;
+    var start = (homeNewsPage - 1) * NEWS_PER_PAGE;
+    var slice = news.slice(start, start + NEWS_PER_PAGE);
+
+    var emptyMsg = selYr === 'ALL'
+      ? 'Section Thuthar dah luh a la awm lo.'
+      : ('Kum ' + esc(selYr) + ' atan Section Thuthar dah luh a la awm lo. Kum kalta thuthar en turin a chunga kum thlanna hmang rawh.');
+
+    document.getElementById('homeNewsList').innerHTML = slice.map(function (n) {
       var pin = n.priority === 'Pawimawh Bik';
       var att = '';
       if (n.fileData) {
@@ -1447,7 +1508,38 @@
         '<h4 style="margin:0 0 4px;font-size:15px;">' + esc(n.title) + '</h4>' +
         '<p style="margin:0;font-size:13px;color:#334155;white-space:pre-line;">' + esc(n.details) + '</p>' +
         (att ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' + att + '</div>' : '') + '</div>';
-    }).join('') || '<p style="color:var(--muted);">Section Thuthar dah luh a la awm lo.</p>';
+    }).join('') || '<p style="color:var(--muted);">' + emptyMsg + '</p>';
+
+    var pager = document.getElementById('pagerHomeNews');
+    if (pager) {
+      var pHtml = buildPagerHtml_(homeNewsPage, totalPages, total, NEWS_PER_PAGE, 'goHomeNewsPage');
+      pager.innerHTML = pHtml;
+      pager.classList.toggle('hidden', !pHtml);
+    }
+  }
+
+  function renderHomeTab() {
+    var yr = curYear();
+    var profs = portalData.profiles || [];
+    var hh = {}, m = 0, f = 0, yma = 0, living = 0;
+    profs.forEach(function (p) {
+      var h = String(p.houseNo || '').trim().toUpperCase();
+      if (h) hh[h] = 1;
+      if (p.status !== 'Famta') { living++; if (p.gender === 'Hmeichhia') f++; else m++; }
+      if (p.ymaMember === 'Aw' || p.ymaMember === 'Ni') yma++;
+    });
+    var deaths = portalData.deaths || [];
+    var rc = deaths.filter(function (d) { return d.ruangchhuak === 'Ruangchhuak'; }).length;
+
+    document.getElementById('kpiFamilies').textContent = Object.keys(hh).length;
+    document.getElementById('kpiMembers').textContent = living;
+    document.getElementById('kpiGenderSub').textContent = 'Mipa: ' + m + ' • Hmeichhia: ' + f;
+    document.getElementById('kpiYma').textContent = yma;
+    document.getElementById('kpiMitthi').textContent = deaths.length;
+    document.getElementById('kpiMitthiSub').textContent = 'Ruangchhuak: ' + rc;
+
+    // Section Thuthar (Year Archive + 5 per page Pagination)
+    renderHomeNewsOnly();
 
     // Current Year Section Office Bearers
     document.getElementById('homeSecLeadersTitle').textContent = 'Kum ' + yr + '-a Chawngbawla Section Hruaitute';
