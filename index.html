@@ -27,6 +27,13 @@
       font-size: 14px; line-height: 1.5;
       overflow-x: hidden;
     }
+    #pageBgLayer {
+      display: none;
+      position: fixed; inset: 0; z-index: -1;
+      pointer-events: none;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    }
+    body.has-page-bg { background: transparent; }
     .container { max-width: 1240px; margin: 0 auto; padding: 0 14px; }
     .hidden { display: none !important; }
 
@@ -275,6 +282,7 @@
 </head>
 <body>
 
+<div id="pageBgLayer" aria-hidden="true"></div>
 <div id="errorBanner"></div>
 
 <!-- DYNAMIC HEADER -->
@@ -897,7 +905,8 @@
         tagline: 'Dinthar Veng, Aizawl, Mizoram',
         mottos: DEFAULT_MOTTOS.slice(),
         logoDataUrl: '', logoUrl: '', logoShape: 'circle',
-        bg1: '#0f2544', bg2: '#1e3a8a', txt: '#ffffff', acc: '#fbbf24', stripe: true
+        bg1: '#0f2544', bg2: '#1e3a8a', txt: '#ffffff', acc: '#fbbf24', stripe: true,
+        pageBgImage: '', pageBgOverlay: 50, pageBgOverlayTone: 'light', pageBgMode: 'fixed'
       },
       profiles: [
         { id: 101, houseNo: 'CB-01', name: 'Pu Lalhmangaiha', relation: 'Chhungkaw Hotu', parentName: 'Pu R. Thangkhuma (L)', dob: '1978-05-14', age: calcAge('1978-05-14'), gender: 'Mipa', ymaMember: 'Ni', ymaCategory: 'Life Member', sakhua: 'Christian', kohhran: 'Presbyterian', bial: 'Bial 1', phone: '98623-00001', status: 'Dam' },
@@ -1176,6 +1185,55 @@
       return '<span class="motto-pill" style="border-color:' + esc(h.acc || '#fbbf24') + ';">' + (i + 1) + '. ' + esc(m) + '</span>';
     }).join('');
     document.getElementById('pubFooter').innerHTML = '&copy; ' + curYear() + ' ' + esc(h.branchTitle || 'Dinthar Branch Y.M.A.') + ', ' + esc(h.sectionName || 'Chawngbawla Section') + ' • ' + esc(h.tagline || 'Aizawl, Mizoram');
+    applyPageBackground(h);
+  }
+
+  function applyPageBackground(h) {
+    var layer = document.getElementById('pageBgLayer');
+    var rawUrl = (h && h.pageBgImage) ? String(h.pageBgImage).trim() : '';
+    if (!rawUrl) {
+      document.body.classList.remove('has-page-bg');
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundSize = '';
+      document.body.style.backgroundPosition = '';
+      document.body.style.backgroundRepeat = '';
+      if (layer) { layer.style.display = 'none'; layer.style.backgroundImage = ''; }
+      return;
+    }
+
+    var m = resolveDriveMedia(rawUrl);
+    var tone = h.pageBgOverlayTone === 'dark' ? 'dark' : 'light';
+    var ovPct = (h.pageBgOverlay !== undefined && h.pageBgOverlay !== null && h.pageBgOverlay !== '') ? Number(h.pageBgOverlay) : 50;
+    if (isNaN(ovPct)) ovPct = 50;
+    var alpha = Math.max(0, Math.min(0.9, ovPct / 100));
+    var tint = tone === 'dark' ? ('rgba(15,23,42,' + alpha + ')') : ('rgba(241,245,249,' + alpha + ')');
+    var mode = h.pageBgMode === 'scroll' ? 'scroll' : 'fixed';
+
+    function paintBg(imgUrl) {
+      var bgVal = 'linear-gradient(' + tint + ',' + tint + '), url("' + String(imgUrl).replace(/"/g, '%22') + '")';
+      if (mode === 'scroll') {
+        document.body.classList.remove('has-page-bg');
+        if (layer) { layer.style.display = 'none'; layer.style.backgroundImage = ''; }
+        document.body.style.backgroundImage = bgVal;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center top';
+        document.body.style.backgroundRepeat = 'no-repeat';
+      } else {
+        document.body.style.backgroundImage = '';
+        document.body.classList.add('has-page-bg');
+        if (layer) {
+          layer.style.backgroundImage = bgVal;
+          layer.style.display = 'block';
+        }
+      }
+    }
+
+    paintBg(m.hd);
+    if (m.isDrive && m.direct && m.direct !== m.hd) {
+      var probe = new Image();
+      probe.onerror = function () { paintBg(m.direct); };
+      probe.src = m.hd;
+    }
   }
 
   // =========================================================================
@@ -1262,9 +1320,11 @@
     var init = String(l.name || 'Y').replace(/^(Pu|Pi|Tv\.|Nl\.)\s*/i, '').charAt(0).toUpperCase() || 'Y';
     var av = '';
     var photoSrc = resolveLeaderPhoto(l);
+    var termNote = (l.termNote && String(l.termNote).trim()) ? String(l.termNote).trim() : '';
+    var lbCap = (l.post || '') + (termNote ? (' • ' + termNote) : '');
     if (photoSrc) {
       var lm = resolveDriveMedia(photoSrc);
-      av = '<img src="' + esc(lm.thumb) + '" data-direct="' + esc(lm.direct) + '" data-src="' + esc(photoSrc) + '" data-title="' + esc(l.name) + '" data-album="Hruaitute" data-date="' + esc(l.term || '') + '" data-cap="' + esc(l.post || '') + '" class="leader-avatar" style="cursor:pointer;" alt="' + esc(l.name) + '" onerror="driveImgFallback(this)" onclick="openLbFromEl(this)" />';
+      av = '<img src="' + esc(lm.thumb) + '" data-direct="' + esc(lm.direct) + '" data-src="' + esc(photoSrc) + '" data-title="' + esc(l.name) + '" data-album="Hruaitute" data-date="' + esc(l.term || '') + '" data-cap="' + esc(lbCap) + '" class="leader-avatar" style="cursor:pointer;" alt="' + esc(l.name) + '" onerror="driveImgFallback(this)" onclick="openLbFromEl(this)" />';
     } else {
       av = '<div class="leader-avatar">' + esc(init) + '</div>';
     }
@@ -1279,6 +1339,9 @@
     }
     if (variant === 'past') {
       details += '<div class="leader-detail"><strong>Term:</strong> ' + esc(l.term || '-') + '</div>';
+      if (termNote) {
+        details += '<div class="leader-detail" style="font-size:11px;color:#0f766e;font-weight:700;">' + esc(termNote) + '</div>';
+      }
     }
     return '<div class="leader-card ' + (variant || '') + '">' + av + '<div><h4 class="leader-name">' + esc(l.name) + '</h4><span class="badge ' + badgeCls + '">' + esc(l.post) + '</span>' + details + '</div></div>';
   }
@@ -1637,24 +1700,39 @@
     var yrNum = parseInt(curYear(), 10) || new Date().getFullYear();
     var combined = [];
     var seen = {};
-    function pushUnique(item) {
+    (portalData.pastLeaders || []).forEach(function (item) {
       if (!item) return;
       var key = (String(item.term || '').trim() + '|' + parseLeaderName_(item.name).core + '|' + String(item.post || '').trim().toLowerCase());
-      if (seen[key] !== undefined) {
-        if (!combined[seen[key]].photo && item.photo) combined[seen[key]] = Object.assign({}, combined[seen[key]], { photo: item.photo });
-        return;
-      }
-      seen[key] = combined.length;
+      if (seen[key] === undefined) seen[key] = combined.length;
       combined.push(item);
-    }
-    (portalData.pastLeaders || []).forEach(pushUnique);
+    });
     (portalData.leaders || []).forEach(function (l) {
+      if (!l) return;
       var t = parseInt(l.term, 10);
-      if (!isNaN(t) && t < yrNum) pushUnique(l);
+      if (!isNaN(t) && t < yrNum) {
+        var key = (String(l.term || '').trim() + '|' + parseLeaderName_(l.name).core + '|' + String(l.post || '').trim().toLowerCase());
+        if (seen[key] === undefined) {
+          seen[key] = combined.length;
+          combined.push(l);
+        } else if (!combined[seen[key]].photo && l.photo) {
+          combined[seen[key]] = Object.assign({}, combined[seen[key]], { photo: l.photo });
+        }
+      }
     });
     return combined;
   }
 
+  function termNoteStartKey_(note) {
+    var s = String(note || '').trim();
+    if (!s) return 0;
+    var m = s.match(/(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{2,4})/);
+    if (!m) return 99999999;
+    var dd = parseInt(m[1], 10) || 1;
+    var mm = parseInt(m[2], 10) || 1;
+    var yy = parseInt(m[3], 10) || 0;
+    if (yy < 100) yy += (yy >= 50 ? 1900 : 2000);
+    return (yy * 10000) + (mm * 100) + dd;
+  }
   function pastPostRank(post) {
     var p = String(post || '').trim().toLowerCase();
     var obIdx = OB_POSTS.indexOf(p);
@@ -1680,6 +1758,8 @@
         if (yrDiff !== 0) return yrDiff;
         var rDiff = pastPostRank(a.post) - pastPostRank(b.post);
         if (rDiff !== 0) return rDiff;
+        var dDiff = termNoteStartKey_(a.termNote) - termNoteStartKey_(b.termNote);
+        if (dDiff !== 0) return dDiff;
         return String(a.name || '').localeCompare(String(b.name || ''));
       });
     document.getElementById('gridPastLeaders').innerHTML = pastAll.map(function (l) { return leaderCardHtml(l, 'past'); }).join('') || '<p style="color:var(--muted);">Hruaitu hlui record a awm lo.</p>';

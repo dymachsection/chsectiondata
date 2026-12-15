@@ -449,6 +449,58 @@
       </div>
 
       <div class="card">
+        <h2 class="card-title">Public Portal Background Image</h2>
+        <p class="card-desc">Public Portal hnung (page background) thlalak thlakna — Google Drive Original HD upload emaw URL dah luh theih a ni (a ruaka dah chuan default rawng pangngai a hmang ang).</p>
+
+        <div id="pvPageBg" style="border:2px solid #94a3b8;border-radius:12px;padding:18px;margin-bottom:12px;background:#f1f5f9;background-size:cover;background-position:center;min-height:110px;display:flex;align-items:center;justify-content:center;">
+          <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+            <strong style="color:#0f2544;font-size:13px;">Public Portal Background Preview</strong>
+            <div id="pvPageBgSub" style="font-size:11px;color:#64748b;margin-top:2px;">Default Background (#f1f5f9)</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Background Image Upload (Google Drive HD)</label>
+            <input type="file" id="hPageBgFile" accept="image/*" onchange="uploadPageBgImage(this)">
+          </div>
+          <div>
+            <label>Background Image URL (Optional)</label>
+            <input type="url" id="hPageBgUrl" placeholder="https://..." oninput="syncPageBgPreview()">
+          </div>
+          <div>
+            <label>Overlay Rawng &amp; Dal Dan (Chhiar A Nuam Nan)</label>
+            <div class="row-inline">
+              <select id="hPageBgTone" onchange="syncPageBgPreview()" style="flex:1;">
+                <option value="light">Eng Dal (Light)</option>
+                <option value="dark">Thim Dal (Dark)</option>
+              </select>
+              <select id="hPageBgOverlay" onchange="syncPageBgPreview()" style="width:92px;">
+                <option value="0">0%</option>
+                <option value="20">20%</option>
+                <option value="35">35%</option>
+                <option value="50" selected>50%</option>
+                <option value="65">65%</option>
+                <option value="80">80%</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>Background Awm Dan</label>
+            <select id="hPageBgMode" onchange="syncPageBgPreview()">
+              <option value="fixed">Fixed (Scroll ruala che lo)</option>
+              <option value="scroll">Scroll (Page ruala che)</option>
+            </select>
+          </div>
+          <div class="span-2" style="display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearPageBgImage()">Default-ah Let Rawh (Clear)</button>
+            <button type="button" class="btn btn-primary" onclick="saveHeaderSettings()">Save Background &amp; Theme</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <h2 class="card-title">Admin PIN Thlakna</h2>
         <div class="grid-3">
           <div><label>PIN Hlui</label><input type="password" id="oldPin" inputmode="numeric"></div>
@@ -890,6 +942,7 @@
           <div>
             <label>Term / Kum Lo Chelh Tawh *</label>
             <select id="plTerm"></select>
+            <input type="text" id="plTermNote" placeholder="Nih chhung / Note (e.g. 01.01.1990 - 12.06.1990)" style="margin-top:4px;">
           </div>
           <div>
             <label>Thlalak Upload (Optional)</label>
@@ -927,7 +980,7 @@
                 <th style="width:65px;">Thlalak</th>
                 <th>Hming</th>
                 <th>Nihna / Post</th>
-                <th style="width:110px;">Term / Kum</th>
+                <th style="min-width:145px;">Term / Kum</th>
                 <th style="width:120px;">Action</th>
               </tr>
             </thead>
@@ -1407,7 +1460,8 @@
         tagline: 'Dinthar Veng, Aizawl, Mizoram',
         mottos: DEFAULT_MOTTOS.slice(),
         logoDataUrl: '', logoUrl: '', logoShape: 'circle',
-        bg1: '#0f2544', bg2: '#0f3d2e', txt: '#ffffff', acc: '#fbbf24', stripe: true
+        bg1: '#0f2544', bg2: '#0f3d2e', txt: '#ffffff', acc: '#fbbf24', stripe: true,
+        pageBgImage: '', pageBgOverlay: 50, pageBgOverlayTone: 'light', pageBgMode: 'fixed'
       },
       profiles: [
         { id: 101, houseNo: 'CB-01', name: 'Pu Lalhmangaiha', relation: 'Chhungkaw Hotu', parentName: 'Pu R. Thangkhuma (L)', dob: '1978-05-14', age: calcAge('1978-05-14'), gender: 'Mipa', ymaMember: 'Ni', ymaCategory: 'Life Member', sakhua: 'Christian', kohhran: 'Presbyterian', bial: 'Bial 1', phone: '98623-00001', status: 'Dam' },
@@ -1959,7 +2013,16 @@
     document.getElementById('hMotto1').value = (h.mottos && h.mottos[0]) || DEFAULT_MOTTOS[0];
     document.getElementById('hMotto2').value = (h.mottos && h.mottos[1]) || DEFAULT_MOTTOS[1];
     document.getElementById('hMotto3').value = (h.mottos && h.mottos[2]) || DEFAULT_MOTTOS[2];
+    var bgUrlEl = document.getElementById('hPageBgUrl');
+    if (bgUrlEl) bgUrlEl.value = h.pageBgImage || '';
+    var bgToneEl = document.getElementById('hPageBgTone');
+    if (bgToneEl) bgToneEl.value = h.pageBgOverlayTone === 'dark' ? 'dark' : 'light';
+    var bgOvEl = document.getElementById('hPageBgOverlay');
+    if (bgOvEl) bgOvEl.value = (h.pageBgOverlay !== undefined && h.pageBgOverlay !== null && h.pageBgOverlay !== '') ? String(h.pageBgOverlay) : '50';
+    var bgModeEl = document.getElementById('hPageBgMode');
+    if (bgModeEl) bgModeEl.value = h.pageBgMode === 'scroll' ? 'scroll' : 'fixed';
     syncHeaderPreview();
+    syncPageBgPreview();
   }
 
   function applyPreset(b1, b2, txt, acc) {
@@ -2025,6 +2088,62 @@
     }).join('');
   }
 
+  function resolveAdminBgPreviewUrl_(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    var id = getDriveFileId(s);
+    if (id && /drive\.google\.com/i.test(s)) {
+      return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600';
+    }
+    return s;
+  }
+
+  function uploadPageBgImage(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    uploadOriginalToDrive(inp.files[0], inp, function (res) {
+      var bgUrlEl = document.getElementById('hPageBgUrl');
+      if (bgUrlEl) bgUrlEl.value = res.viewUrl;
+      state.header.pageBgImage = res.viewUrl;
+      syncPageBgPreview();
+      saveLocal();
+      var meta = res.sizeText + (res.dims ? (' • ' + res.dims) : '');
+      toast('✓ Public Portal Background Image (' + meta + ') Google Drive-ah upload fel a ni!');
+    });
+  }
+
+  function clearPageBgImage() {
+    state.header.pageBgImage = '';
+    var bgUrlEl = document.getElementById('hPageBgUrl');
+    var bgFileEl = document.getElementById('hPageBgFile');
+    if (bgUrlEl) bgUrlEl.value = '';
+    if (bgFileEl) bgFileEl.value = '';
+    syncPageBgPreview();
+    saveLocal();
+    toast('✓ Public Portal Background default-ah dah let a ni.');
+  }
+
+  function syncPageBgPreview() {
+    var box = document.getElementById('pvPageBg');
+    var sub = document.getElementById('pvPageBgSub');
+    if (!box) return;
+    var rawUrl = (document.getElementById('hPageBgUrl') && document.getElementById('hPageBgUrl').value || '').trim();
+    var tone = (document.getElementById('hPageBgTone') && document.getElementById('hPageBgTone').value) || 'light';
+    var ovPct = Number((document.getElementById('hPageBgOverlay') && document.getElementById('hPageBgOverlay').value) || 0);
+    if (!rawUrl) {
+      box.style.backgroundImage = 'none';
+      box.style.backgroundColor = '#f1f5f9';
+      if (sub) sub.textContent = 'Default Background (#f1f5f9)';
+      return;
+    }
+    var imgUrl = resolveAdminBgPreviewUrl_(rawUrl);
+    var alpha = Math.max(0, Math.min(0.9, ovPct / 100));
+    var tint = tone === 'dark' ? ('rgba(15,23,42,' + alpha + ')') : ('rgba(241,245,249,' + alpha + ')');
+    box.style.backgroundImage = 'linear-gradient(' + tint + ',' + tint + '), url("' + imgUrl.replace(/"/g, '%22') + '")';
+    box.style.backgroundSize = 'cover';
+    box.style.backgroundPosition = 'center';
+    if (sub) sub.textContent = 'Custom Background Active • Overlay: ' + ovPct + '% (' + (tone === 'dark' ? 'Dark' : 'Light') + ')';
+  }
+
   function saveHeaderSettings() {
     var h = state.header;
     h.branchTitle = document.getElementById('hBranch').value.trim() || 'DINTHAR BRANCH Y.M.A.';
@@ -2042,9 +2161,18 @@
       document.getElementById('hMotto2').value.trim() || DEFAULT_MOTTOS[1],
       document.getElementById('hMotto3').value.trim() || DEFAULT_MOTTOS[2]
     ];
+    var bgUrlEl = document.getElementById('hPageBgUrl');
+    var bgToneEl = document.getElementById('hPageBgTone');
+    var bgOvEl = document.getElementById('hPageBgOverlay');
+    var bgModeEl = document.getElementById('hPageBgMode');
+    if (bgUrlEl) h.pageBgImage = bgUrlEl.value.trim();
+    if (bgToneEl) h.pageBgOverlayTone = bgToneEl.value === 'dark' ? 'dark' : 'light';
+    if (bgOvEl) h.pageBgOverlay = Number(bgOvEl.value) || 0;
+    if (bgModeEl) h.pageBgMode = bgModeEl.value === 'scroll' ? 'scroll' : 'fixed';
     document.getElementById('topBranchTitle').textContent = h.branchTitle.toUpperCase() + ' — ' + h.sectionName.toUpperCase();
+    syncPageBgPreview();
     saveLocal();
-    toast('✓ Header & Theme save fel a ni!');
+    toast('✓ Header, Background & Theme save fel a ni!');
   }
 
   function changeAdminPin() {
@@ -2883,11 +3011,13 @@
     var editId = document.getElementById('plEditId').value;
     var manualPhoto = document.getElementById('plPhotoData').value || '';
     var reusedPhoto = !manualPhoto ? findLeaderPhotoByName(name) : '';
+    var termNoteEl = document.getElementById('plTermNote');
     var rec = {
       id: editId ? Number(editId) : Date.now(),
       name: name,
       post: document.getElementById('plPostSel').value,
       term: document.getElementById('plTerm').value || '1960',
+      termNote: termNoteEl ? termNoteEl.value.trim() : '',
       photo: manualPhoto || reusedPhoto,
       photoUpdatedAt: manualPhoto ? Date.now() : 0
     };
@@ -2906,13 +3036,18 @@
     document.getElementById('plName').value = pl.name || '';
     document.getElementById('plPostSel').value = pl.post || 'Leader';
     document.getElementById('plTerm').value = String(pl.term || '1960');
+    var termNoteEl = document.getElementById('plTermNote');
+    if (termNoteEl) termNoteEl.value = pl.termNote || '';
     document.getElementById('plPhotoData').value = pl.photo || '';
     document.getElementById('plFormTitle').textContent = 'Hruaitu Hlui Edit Mek';
     document.getElementById('plSaveBtn').textContent = '✓ Update';
     document.getElementById('plCancelBtn').classList.remove('hidden');
   }
   function resetPastLeaderForm() {
-    ['plEditId','plName','plPhotoData','plPhotoFile'].forEach(function (i) { document.getElementById(i).value = ''; });
+    ['plEditId','plName','plTermNote','plPhotoData','plPhotoFile'].forEach(function (i) {
+      var el = document.getElementById(i);
+      if (el) el.value = '';
+    });
     document.getElementById('plPostSel').value = 'Leader';
     document.getElementById('plTerm').value = '1960';
     document.getElementById('plFormTitle').textContent = 'Hruaitu Hluite Dah Luhna';
@@ -2924,6 +3059,17 @@
     saveLocal(); renderPastLeaders(); toast('Hruaitu hlui record paih a ni.');
   }
   var OB_POSTS_PAST = ['leader', 'assistant leader', 'secretary', 'assistant secretary', 'treasurer', 'financial secretary'];
+  function termNoteStartKey_(note) {
+    var s = String(note || '').trim();
+    if (!s) return 0;
+    var m = s.match(/(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{2,4})/);
+    if (!m) return 99999999;
+    var dd = parseInt(m[1], 10) || 1;
+    var mm = parseInt(m[2], 10) || 1;
+    var yy = parseInt(m[3], 10) || 0;
+    if (yy < 100) yy += (yy >= 50 ? 1900 : 2000);
+    return (yy * 10000) + (mm * 100) + dd;
+  }
   function pastPostRank_(post) {
     var p = String(post || '').trim().toLowerCase();
     var idx = OB_POSTS_PAST.indexOf(p);
@@ -2982,13 +3128,15 @@
           return false;
         }
       }
-      return !q || (pl.name + ' ' + pl.post + ' ' + pl.term).toLowerCase().indexOf(q) !== -1;
+      return !q || (pl.name + ' ' + pl.post + ' ' + pl.term + ' ' + (pl.termNote || '')).toLowerCase().indexOf(q) !== -1;
     });
     list.sort(function (a, b) {
       var yrDiff = (parseInt(a.term, 10) || 0) - (parseInt(b.term, 10) || 0);
       if (yrDiff !== 0) return yrDiff;
       var rDiff = pastPostRank_(a.post) - pastPostRank_(b.post);
       if (rDiff !== 0) return rDiff;
+      var dDiff = termNoteStartKey_(a.termNote) - termNoteStartKey_(b.termNote);
+      if (dDiff !== 0) return dDiff;
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
     return list;
@@ -3001,8 +3149,9 @@
       var autoTag = pl._autoFromLeaders ? ' <span class="badge b-slate" title="Section Hruaitute (kum kal tawh) aṭanga automatic-a lang">Auto</span>' : '';
       var editFn = pl._autoFromLeaders ? ('editAutoPastLeader(' + pl.id + ')') : ('editPastLeader(' + pl.id + ')');
       var delFn = pl._autoFromLeaders ? ('deleteLeader(' + pl.id + ')') : ('deletePastLeader(' + pl.id + ')');
+      var noteHtml = (pl.termNote && String(pl.termNote).trim()) ? '<div style="font-size:11px;color:#0f766e;font-weight:700;margin-top:2px;">' + esc(String(pl.termNote).trim()) + '</div>' : '';
       return '<tr><td><strong>' + (i + 1) + '</strong></td><td>' + ph + '</td><td><strong>' + esc(pl.name) + '</strong>' + autoTag + '</td>' +
-        '<td><span class="badge b-teal">' + esc(pl.post) + '</span></td><td><strong>' + esc(pl.term) + '</strong></td>' +
+        '<td><span class="badge b-teal">' + esc(pl.post) + '</span></td><td><strong>' + esc(pl.term) + '</strong>' + noteHtml + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="' + editFn + '">Edit</button> ' +
         '<button type="button" class="btn btn-danger btn-sm" onclick="' + delFn + '">Paih</button></td></tr>';
     }).join('') || '<tr><td colspan="6" class="text-center">Hruaitu hluite list a la awm lo.</td></tr>';
@@ -3010,10 +3159,11 @@
   function buildPastLeadersExportHtml() {
     var list = getFilteredPastLeaders();
     var rows = list.map(function (pl, i) {
-      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(pl.term) + '</strong></td><td>' + esc(pl.name) + '</td><td>' + esc(pl.post) + '</td></tr>';
+      var noteHtml = (pl.termNote && String(pl.termNote).trim()) ? '<div style="font-size:10px;color:#475569;">' + esc(String(pl.termNote).trim()) + '</div>' : '';
+      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(pl.term) + '</strong>' + noteHtml + '</td><td>' + esc(pl.name) + '</td><td>' + esc(pl.post) + '</td></tr>';
     }).join('') || '<tr><td colspan="4" style="text-align:center;">Hruaitu hluite record a awm lo</td></tr>';
     return '<h2 style="text-align:center;">Hruaitu Hluite List</h2>' +
-      '<table><thead><tr><th style="width:60px;">Sl. No.</th><th style="width:100px;">Term / Kum</th><th>Hming</th><th>Nihna / Post</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      '<table><thead><tr><th style="width:60px;">Sl. No.</th><th style="width:140px;">Term / Kum</th><th>Hming</th><th>Nihna / Post</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
   function printPastLeaders() { openPrintWin('Hruaitu Hluite List', buildPastLeadersExportHtml()); }
   function exportPastLeadersExcel() { downloadExcel('Chawngbawla_Hruaitu_Hluite_List.xls', buildPastLeadersExportHtml()); }
