@@ -223,6 +223,22 @@
     .group-hdr.adv { border-left-color: #0f172a; }
     .group-hdr.past { border-left-color: #0f766e; background: #f0fdfa; }
     .group-hdr h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .pager-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;
+    }
+    .pager-info { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .pager-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .pg-btn {
+      min-width: 34px; height: 34px; padding: 0 10px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pg-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .pg-btn.active { background: var(--navy); color: #fde68a; border-color: var(--navy); }
+    .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pg-dots { padding: 0 4px; font-weight: 800; color: var(--muted); }
 
     /* Section Profile Families */
     .demo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -442,13 +458,37 @@
         </div>
       </div>
 
+      <div class="kpi-3">
+        <div class="kpi-card red">
+          <div class="kpi-label">Mitthi Zawng Zawng</div>
+          <div class="kpi-val" id="mitthiTotalCount">0</div>
+          <div class="kpi-sub" id="mitthiTotalSub">Section: 0 • Ruangchhuak: 0</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Mipa Thi Z&acirc;t</div>
+          <div class="kpi-val" id="mitthiMaleCount" style="color:#1565c0;">0</div>
+          <div class="kpi-sub" id="mitthiMaleSub">Section: 0 • Ruangchhuak: 0</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Hmeichhia Thi Z&acirc;t</div>
+          <div class="kpi-val" id="mitthiFemaleCount" style="color:#b45309;">0</div>
+          <div class="kpi-sub" id="mitthiFemaleSub">Section: 0 • Ruangchhuak: 0</div>
+        </div>
+      </div>
+
       <div class="filter-bar">
         <select id="mitthiYear" onchange="renderMitthiTab()" style="font-weight:800;"></select>
         <select id="mitthiBial" onchange="renderMitthiTab()"><option value="ALL">Bial (A vaiin)</option></select>
         <input type="text" id="mitthiSearch" placeholder="Hming, Pa/Hotu, House No., Kohhran..." style="flex:1;min-width:180px;" oninput="renderMitthiTab()" />
       </div>
 
-      <h3 style="margin:6px 0 10px;font-size:15px;font-weight:900;color:#0f2544;">Section Mitthi (<span id="secMitthiCount">0</span>)</h3>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px;">
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f2544;">Section Mitthi (<span id="secMitthiCount">0</span>)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge b-blue">Mipa: <span id="secMitthiMale">0</span></span>
+          <span class="badge b-amber">Hmeichhia: <span id="secMitthiFemale">0</span></span>
+        </div>
+      </div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
           <thead>
@@ -461,7 +501,13 @@
       </div>
 
       <div class="card ruang-card" style="margin-bottom:0;">
-        <h3 style="margin:0 0 10px;font-size:15px;font-weight:900;color:#78350f;">Ruangchhuak (<span id="ruangCount">0</span>)</h3>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;">
+          <h3 style="margin:0;font-size:15px;font-weight:900;color:#78350f;">Ruangchhuak (<span id="ruangCount">0</span>)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge b-blue">Mipa: <span id="ruangMale">0</span></span>
+            <span class="badge b-amber">Hmeichhia: <span id="ruangFemale">0</span></span>
+          </div>
+        </div>
         <div class="table-wrap" style="border-color:#f59e0b;">
           <table>
             <thead>
@@ -487,15 +533,16 @@
       </div>
 
       <div class="filter-bar">
-        <input type="text" id="ldrSearch" placeholder="Hming, Nihna zawnna..." style="flex:1;min-width:180px;" oninput="renderHruaituteTab()" />
-        <select id="ldrBial" onchange="renderHruaituteTab()"><option value="ALL">Bial vil (A vaiin)</option></select>
+        <input type="text" id="ldrSearch" placeholder="Hming, Nihna zawnna..." style="flex:1;min-width:180px;" oninput="cmPage=1;renderHruaituteTab()" />
+        <select id="ldrBial" onchange="cmPage=1;renderHruaituteTab()"><option value="ALL">Bial vil (A vaiin)</option></select>
       </div>
 
       <div class="group-hdr"><h3>1. Section Office Bearers (Hruaitu Lawk Te)</h3><span class="badge b-green" id="cntOB">0</span></div>
       <div class="leaders-grid" id="gridOB"></div>
 
-      <div class="group-hdr cm"><h3>2. Section Committee Member Te</h3><span class="badge b-amber" id="cntCM">0</span></div>
+      <div class="group-hdr cm" id="hdrCM"><h3>2. Section Committee Member Te</h3><span class="badge b-amber" id="cntCM">0</span></div>
       <div class="leaders-grid" id="gridCM"></div>
+      <div class="pager-bar hidden" id="pagerCM"></div>
 
       <div class="group-hdr adv"><h3>3. Adviser Te</h3><span class="badge b-slate" id="cntAdv">0</span></div>
       <div class="leaders-grid" id="gridAdv"></div>
@@ -511,18 +558,19 @@
       <div class="leaders-grid" id="gridBranchLeaders"></div>
     </div>
 
-    <div class="card" style="border-top:4px solid #0f766e;">
+    <div class="card" style="border-top:4px solid #0f766e;" id="cardPastLeaders">
       <div class="card-header">
         <div>
           <h2 class="card-title">Kum Hrang Hranga Hruaitu Hluite</h2>
           <p class="card-sub">Office Bearers, Section Committee Member leh Adviser lo chelh tawh te</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <select id="pastYearFilter" onchange="renderPastLeadersOnly()" style="font-weight:800;"></select>
-          <select id="pastPostFilter" onchange="renderPastLeadersOnly()" style="font-weight:800;"></select>
+          <select id="pastYearFilter" onchange="pastPage=1;renderPastLeadersOnly()" style="font-weight:800;"></select>
+          <select id="pastPostFilter" onchange="pastPage=1;renderPastLeadersOnly()" style="font-weight:800;"></select>
         </div>
       </div>
       <div class="leaders-grid" id="gridPastLeaders"></div>
+      <div class="pager-bar hidden" id="pagerPast"></div>
     </div>
   </section>
 
@@ -575,16 +623,19 @@
       </div>
 
       <div class="filter-bar">
-        <select id="sumMode" onchange="renderSumTab()">
+        <select id="sumMode" onchange="_sumUserTouched=true;renderSumTab()">
           <option value="FY">Financial Year (April - March)</option>
           <option value="CY">Calendar Year (January - December)</option>
         </select>
-        <select id="sumYear" onchange="renderSumTab()">
+        <select id="sumYear" onchange="_sumUserTouched=true;renderSumTab()">
           <option value="2024">2024</option><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
         </select>
-        <select id="sumScope" onchange="renderSumTab()">
-          <option value="ALL">All 12 Months</option>
-          <option value="ACTIVE">Active Months Only</option>
+        <select id="sumScope" onchange="document.getElementById('sumMonth').value='ALL';renderSumTab()">
+          <option value="ACTIVE" selected>Transaction Awmna Thla Chiah</option>
+          <option value="ALL">Thla 12 A Vaiin</option>
+        </select>
+        <select id="sumMonth" onchange="renderSumTab()">
+          <option value="ALL">Thla (Entry Awm Zawng)</option>
         </select>
       </div>
 
@@ -1591,11 +1642,36 @@
     var yr = document.getElementById('mitthiYear').value;
     document.getElementById('mitthiMainTitle').textContent = yr === 'ALL' ? 'Chawngbawla Section Mitthi Chhinchhiahna' : (yr + ' chhunga Chawngbawla Section Mitthi');
 
+    function countGender_(arr) {
+      var m = 0, f = 0;
+      arr.forEach(function (d) {
+        var g = String(d.gender || '').trim().toLowerCase();
+        if (g === 'hmeichhia' || g === 'h' || g === 'female' || g === 'f') f++;
+        else if (g === 'mipa' || g === 'm' || g === 'male') m++;
+      });
+      return { m: m, f: f };
+    }
+
     var list = getFilteredDeaths();
     var sec = list.filter(function (d) { return d.ruangchhuak !== 'Ruangchhuak'; });
     var rc = list.filter(function (d) { return d.ruangchhuak === 'Ruangchhuak'; });
+    var gAll = countGender_(list);
+    var gSec = countGender_(sec);
+    var gRc = countGender_(rc);
+
+    document.getElementById('mitthiTotalCount').textContent = list.length;
+    document.getElementById('mitthiTotalSub').textContent = 'Section: ' + sec.length + ' • Ruangchhuak: ' + rc.length;
+    document.getElementById('mitthiMaleCount').textContent = gAll.m;
+    document.getElementById('mitthiMaleSub').textContent = 'Section: ' + gSec.m + ' • Ruangchhuak: ' + gRc.m;
+    document.getElementById('mitthiFemaleCount').textContent = gAll.f;
+    document.getElementById('mitthiFemaleSub').textContent = 'Section: ' + gSec.f + ' • Ruangchhuak: ' + gRc.f;
+
     document.getElementById('secMitthiCount').textContent = sec.length;
+    document.getElementById('secMitthiMale').textContent = gSec.m;
+    document.getElementById('secMitthiFemale').textContent = gSec.f;
     document.getElementById('ruangCount').textContent = rc.length;
+    document.getElementById('ruangMale').textContent = gRc.m;
+    document.getElementById('ruangFemale').textContent = gRc.f;
 
     function rowsHtml(arr) {
       return arr.map(function (d, i) {
@@ -1611,20 +1687,93 @@
     var list = getFilteredDeaths();
     var sec = list.filter(function (d) { return d.ruangchhuak !== 'Ruangchhuak'; });
     var rc = list.filter(function (d) { return d.ruangchhuak === 'Ruangchhuak'; });
-    function tbl(heading, arr) {
+    function cg(arr) {
+      var m = 0, f = 0;
+      arr.forEach(function (d) {
+        var g = String(d.gender || '').trim().toLowerCase();
+        if (g === 'hmeichhia' || g === 'h' || g === 'female' || g === 'f') f++;
+        else if (g === 'mipa' || g === 'm' || g === 'male') m++;
+      });
+      return { m: m, f: f };
+    }
+    var gAll = cg(list), gSec = cg(sec), gRc = cg(rc);
+    function tbl(heading, arr, g) {
       var rows = arr.map(function (d, i) {
         return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(d.name) + '</strong></td><td>' + esc(d.age) + '</td><td>' + esc(d.gender || '-') + '</td><td>' + esc(d.parentName || '-') + '</td><td>' + esc(d.houseNo || '-') + '</td><td>' + esc(formatBial(d.bial)) + '</td><td>' + esc(d.kohhran || '-') + '</td><td>' + esc(dmy(d.deathDate)) + '</td><td>' + esc(d.deathTime || '-') + '</td><td>' + esc(d.cause || '-') + '</td></tr>';
       }).join('') || '<tr><td colspan="11" style="text-align:center;">Record a awm lo</td></tr>';
-      return '<h3>' + esc(heading) + ' (' + arr.length + ')</h3><table><thead><tr><th>Sl. No.</th><th>Hming</th><th>Kum</th><th>M/H</th><th>Pa / Chhungkaw Hotu</th><th>House No.</th><th>Bial</th><th>Kohhran</th><th>Thih Ni</th><th>Thih Hun</th><th>Thih Chhan</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      return '<h3>' + esc(heading) + ' (' + arr.length + ' — Mipa: ' + g.m + ', Hmeichhia: ' + g.f + ')</h3><table><thead><tr><th>Sl. No.</th><th>Hming</th><th>Kum</th><th>M/H</th><th>Pa / Chhungkaw Hotu</th><th>House No.</th><th>Bial</th><th>Kohhran</th><th>Thih Ni</th><th>Thih Hun</th><th>Thih Chhan</th></tr></thead><tbody>' + rows + '</tbody></table>';
     }
-    return '<h2 style="text-align:center;">' + esc(title) + '</h2>' + tbl('Section Mitthi', sec) + tbl('Ruangchhuak', rc);
+    return '<h2 style="text-align:center;">' + esc(title) + '</h2>' +
+      '<p style="text-align:center;font-weight:bold;">A Vaiin: ' + list.length + ' | Mipa: ' + gAll.m + ' | Hmeichhia: ' + gAll.f + '</p>' +
+      tbl('Section Mitthi', sec, gSec) + tbl('Ruangchhuak', rc, gRc);
   }
   function printMitthi() { openPrint(document.getElementById('mitthiMainTitle').textContent, buildMitthiExportHtml()); }
   function exportMitthiExcel() { downloadExcel('Chawngbawla_Mitthi.xls', buildMitthiExportHtml()); }
 
   // =========================================================================
-  // TAB 4: HRUAITUTE
+  // TAB 4: HRUAITUTE (WITH PAGINATION FOR COMMITTEE MEMBERS & PAST LEADERS)
   // =========================================================================
+  var CM_PER_PAGE = 9;
+  var PAST_PER_PAGE = 9;
+  var cmPage = 1;
+  var pastPage = 1;
+  var _cachedCMList = [];
+
+  function buildPagerHtml_(curPage, totalPages, totalItems, perPage, onClickFnName) {
+    if (totalPages <= 1) return '';
+    var startIdx = ((curPage - 1) * perPage) + 1;
+    var endIdx = Math.min(totalItems, curPage * perPage);
+    var pages = [];
+    for (var p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || (p >= curPage - 1 && p <= curPage + 1)) {
+        pages.push(p);
+      } else if (pages[pages.length - 1] !== '...') {
+        pages.push('...');
+      }
+    }
+    var btns = '<button type="button" class="pg-btn" ' + (curPage <= 1 ? 'disabled' : 'onclick="' + onClickFnName + '(' + (curPage - 1) + ')"') + '>&lsaquo; Hma</button>';
+    pages.forEach(function (item) {
+      if (item === '...') {
+        btns += '<span class="pg-dots">&hellip;</span>';
+      } else {
+        btns += '<button type="button" class="pg-btn ' + (item === curPage ? 'active' : '') + '" onclick="' + onClickFnName + '(' + item + ')">' + item + '</button>';
+      }
+    });
+    btns += '<button type="button" class="pg-btn" ' + (curPage >= totalPages ? 'disabled' : 'onclick="' + onClickFnName + '(' + (curPage + 1) + ')"') + '>Dawt &rsaquo;</button>';
+    return '<span class="pager-info">Page ' + curPage + ' / ' + totalPages + ' (' + startIdx + '&ndash;' + endIdx + ' / ' + totalItems + ')</span>' +
+      '<div class="pager-btns">' + btns + '</div>';
+  }
+
+  function renderCMPageOnly() {
+    var total = _cachedCMList.length;
+    var totalPages = Math.max(1, Math.ceil(total / CM_PER_PAGE));
+    if (cmPage > totalPages) cmPage = totalPages;
+    if (cmPage < 1) cmPage = 1;
+    var start = (cmPage - 1) * CM_PER_PAGE;
+    var slice = _cachedCMList.slice(start, start + CM_PER_PAGE);
+    document.getElementById('gridCM').innerHTML = slice.map(function (l) { return leaderCardHtml(l, 'cm'); }).join('') || '<p style="color:var(--muted);">Committee Member an awm lo.</p>';
+    var pager = document.getElementById('pagerCM');
+    if (pager) {
+      var html = buildPagerHtml_(cmPage, totalPages, total, CM_PER_PAGE, 'goCMPage');
+      pager.innerHTML = html;
+      pager.classList.toggle('hidden', !html);
+    }
+  }
+
+  function goCMPage(p) {
+    cmPage = p;
+    renderCMPageOnly();
+    var el = document.getElementById('hdrCM');
+    if (el && el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function goPastPage(p) {
+    pastPage = p;
+    renderPastLeadersOnly();
+    var el = document.getElementById('cardPastLeaders');
+    if (el && el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function renderHruaituteTab() {
     var yr = curYear();
     document.getElementById('ldrSecTitle').textContent = 'Kum ' + yr + '-a Chawngbawla Section Hruaitute';
@@ -1655,7 +1804,8 @@
     document.getElementById('cntAdv').textContent = advs.length;
 
     document.getElementById('gridOB').innerHTML = obs.map(function (l) { return leaderCardHtml(l, 'ob'); }).join('') || '<p style="color:var(--muted);">Office Bearers an awm lo.</p>';
-    document.getElementById('gridCM').innerHTML = cms.map(function (l) { return leaderCardHtml(l, 'cm'); }).join('') || '<p style="color:var(--muted);">Committee Member an awm lo.</p>';
+    _cachedCMList = cms;
+    renderCMPageOnly();
     document.getElementById('gridAdv').innerHTML = advs.map(function (l) { return leaderCardHtml(l, 'adv'); }).join('') || '<p style="color:var(--muted);">Adviser an awm lo.</p>';
 
     var brList = (portalData.branchLeaders || []).filter(function (l) { return String(l.term || yr) === yr; });
@@ -1762,7 +1912,19 @@
         if (dDiff !== 0) return dDiff;
         return String(a.name || '').localeCompare(String(b.name || ''));
       });
-    document.getElementById('gridPastLeaders').innerHTML = pastAll.map(function (l) { return leaderCardHtml(l, 'past'); }).join('') || '<p style="color:var(--muted);">Hruaitu hlui record a awm lo.</p>';
+    var total = pastAll.length;
+    var totalPages = Math.max(1, Math.ceil(total / PAST_PER_PAGE));
+    if (pastPage > totalPages) pastPage = totalPages;
+    if (pastPage < 1) pastPage = 1;
+    var start = (pastPage - 1) * PAST_PER_PAGE;
+    var slice = pastAll.slice(start, start + PAST_PER_PAGE);
+    document.getElementById('gridPastLeaders').innerHTML = slice.map(function (l) { return leaderCardHtml(l, 'past'); }).join('') || '<p style="color:var(--muted);">Hruaitu hlui record a awm lo.</p>';
+    var pager = document.getElementById('pagerPast');
+    if (pager) {
+      var html = buildPagerHtml_(pastPage, totalPages, total, PAST_PER_PAGE, 'goPastPage');
+      pager.innerHTML = html;
+      pager.classList.toggle('hidden', !html);
+    }
   }
 
   // =========================================================================
@@ -1798,8 +1960,36 @@
   }
 
   // =========================================================================
-  // TAB 6: SUM DINHMUN (4-PART MONTHLY LEDGER)
+  // TAB 6: SUM DINHMUN (4-PART PROGRESSIVE MONTHLY LEDGER)
   // =========================================================================
+  var _sumUserTouched = false;
+
+  function syncSumSelectors_() {
+    var fin = portalData.finance || {};
+    var yrSel = document.getElementById('sumYear');
+    var modeSel = document.getElementById('sumMode');
+    var yrs = { '2024': 1, '2025': 1, '2026': 1, '2027': 1 };
+    yrs[curYear()] = 1;
+    if (fin.year) yrs[String(fin.year)] = 1;
+    Object.keys(fin.openingBalances || {}).forEach(function (y) { if (/^\d{4}$/.test(y)) yrs[y] = 1; });
+    (fin.transactions || []).forEach(function (t) {
+      var y = String(t.date || '').slice(0, 4);
+      if (/^\d{4}$/.test(y)) yrs[y] = 1;
+    });
+
+    var prevYr = yrSel.value;
+    var sortedYrs = Object.keys(yrs).sort();
+    yrSel.innerHTML = sortedYrs.map(function (y) { return '<option value="' + esc(y) + '">' + esc(y) + '</option>'; }).join('');
+
+    if (!_sumUserTouched) {
+      if (fin.mode === 'CY' || fin.mode === 'FY') modeSel.value = fin.mode;
+      var defYr = String(fin.year || curYear());
+      yrSel.value = yrs[defYr] ? defYr : (prevYr || curYear());
+    } else {
+      yrSel.value = yrs[prevYr] ? prevYr : curYear();
+    }
+  }
+
   function computeLedger() {
     var mode = document.getElementById('sumMode').value || 'FY';
     var yr = parseInt(document.getElementById('sumYear').value, 10) || parseInt(curYear(), 10);
@@ -1819,7 +2009,8 @@
       txns.forEach(function (t) { if (t.type === 'Expenditure') mExp += Number(t.amount) || 0; else mInc += Number(t.amount) || 0; });
       var subInc = mOpen + mInc, mClose = subInc - mExp;
       running = mClose; totInc += mInc; totExp += mExp;
-      return { name: ms.name, year: ms.y, opening: mOpen, txns: txns, subInc: subInc, subExp: mExp, closing: mClose };
+      var key = ms.y + '-' + (ms.mNum < 10 ? ('0' + ms.mNum) : String(ms.mNum));
+      return { key: key, name: ms.name, year: ms.y, opening: mOpen, txns: txns, income: mInc, subInc: subInc, subExp: mExp, closing: mClose };
     });
     return {
       period: mode === 'FY' ? (yr + '-' + (yr + 1) + ' (April - March)') : (yr + ' (January - December)'),
@@ -1827,18 +2018,67 @@
     };
   }
 
-  function renderSumTab() {
+  function getSumViewModel() {
     var L = computeLedger();
-    var scope = document.getElementById('sumScope').value;
-    document.getElementById('sumMainTitle').textContent = 'Annual Income & Expenditure Return — ' + L.period;
-    document.getElementById('sumPeriodLbl').textContent = L.period;
-    document.getElementById('sumOb').textContent = inr(L.opening);
-    document.getElementById('sumInc').textContent = inr(L.totalIncome);
-    document.getElementById('sumComb').textContent = inr(L.combined);
-    document.getElementById('sumExp').textContent = inr(L.totalExpenditure);
-    document.getElementById('sumCb').textContent = inr(L.closing);
+    var scope = document.getElementById('sumScope').value || 'ACTIVE';
+    var baseList = scope === 'ACTIVE' ? L.months.filter(function (m) { return m.txns.length > 0; }) : L.months;
 
-    var list = scope === 'ACTIVE' ? L.months.filter(function (m) { return m.txns.length > 0; }) : L.months;
+    var mSel = document.getElementById('sumMonth');
+    if (mSel) {
+      var prevM = mSel.value || 'ALL';
+      var allLbl = scope === 'ACTIVE' ? 'Thla (Entry Awm Zawng)' : 'Thla 12 A Vaiin';
+      mSel.innerHTML = '<option value="ALL">' + allLbl + '</option>' + baseList.map(function (m) {
+        return '<option value="' + esc(m.key) + '">' + esc(m.name + ' ' + m.year) + (m.txns.length ? (' (' + m.txns.length + ')') : '') + '</option>';
+      }).join('');
+      var hasPrev = baseList.some(function (m) { return m.key === prevM; });
+      mSel.value = (prevM === 'ALL' || hasPrev) ? prevM : 'ALL';
+    }
+
+    var selMonth = mSel ? mSel.value : 'ALL';
+    var list = selMonth === 'ALL' ? baseList : baseList.filter(function (m) { return m.key === selMonth; });
+
+    var summary = {
+      label: L.period,
+      opening: L.opening,
+      totalIncome: L.totalIncome,
+      combined: L.combined,
+      totalExpenditure: L.totalExpenditure,
+      closing: L.closing
+    };
+
+    if (selMonth !== 'ALL' && list.length === 1) {
+      var m = list[0];
+      summary = {
+        label: m.name + ' ' + m.year,
+        opening: m.opening,
+        totalIncome: m.income,
+        combined: m.subInc,
+        totalExpenditure: m.subExp,
+        closing: m.closing
+      };
+    } else if (scope === 'ACTIVE' && list.length > 0) {
+      var firstM = list[0], lastM = list[list.length - 1];
+      summary.label = list.length === 1
+        ? (firstM.name + ' ' + firstM.year)
+        : (firstM.name + ' ' + firstM.year + ' – ' + lastM.name + ' ' + lastM.year);
+    }
+
+    return { L: L, scope: scope, list: list, summary: summary };
+  }
+
+  function renderSumTab() {
+    syncSumSelectors_();
+    var vm = getSumViewModel();
+    var L = vm.L, list = vm.list, S = vm.summary;
+
+    document.getElementById('sumMainTitle').textContent = 'Annual Income & Expenditure Return — ' + S.label;
+    document.getElementById('sumPeriodLbl').textContent = S.label;
+    document.getElementById('sumOb').textContent = inr(S.opening);
+    document.getElementById('sumInc').textContent = inr(S.totalIncome);
+    document.getElementById('sumComb').textContent = inr(S.combined);
+    document.getElementById('sumExp').textContent = inr(S.totalExpenditure);
+    document.getElementById('sumCb').textContent = inr(S.closing);
+
     var html = '';
     list.forEach(function (m) {
       html += '<tr class="ret-m"><td colspan="6">THLA: ' + esc(m.name.toUpperCase()) + ' ' + m.year + '</td></tr>';
@@ -1856,13 +2096,12 @@
       html += '<tr class="ret-sub"><td colspan="4">Sub-Total</td><td class="text-right">' + inr(m.subInc) + '</td><td class="text-right" style="color:var(--danger);">' + inr(m.subExp) + '</td></tr>';
       html += '<tr class="ret-cb"><td colspan="4">Closing Balance</td><td class="text-right">' + inr(m.closing) + '</td><td class="text-right">-</td></tr>';
     });
-    document.getElementById('tbodySumLedger').innerHTML = html || '<tr><td colspan="6" class="text-center">Transaction a awm lo.</td></tr>';
+    document.getElementById('tbodySumLedger').innerHTML = html || '<tr><td colspan="6" class="text-center" style="color:var(--muted);padding:18px;">He kum chhung atan transaction dah luh a la awm lo.</td></tr>';
   }
 
   function buildSumExportHtml() {
-    var L = computeLedger();
-    var scope = document.getElementById('sumScope').value;
-    var list = scope === 'ACTIVE' ? L.months.filter(function (m) { return m.txns.length > 0; }) : L.months;
+    var vm = getSumViewModel();
+    var list = vm.list, S = vm.summary;
     var rows = '';
     list.forEach(function (m) {
       rows += '<tr><td colspan="6" style="background:#0f2544;color:#fde68a;font-weight:bold;">THLA: ' + esc(m.name.toUpperCase()) + ' ' + m.year + '</td></tr>';
@@ -1876,14 +2115,15 @@
       rows += '<tr><td colspan="4" style="background:#f1f5f9;font-weight:bold;">Sub-Total</td><td style="text-align:right;background:#f1f5f9;font-weight:bold;">' + inr(m.subInc) + '</td><td style="text-align:right;background:#f1f5f9;font-weight:bold;">' + inr(m.subExp) + '</td></tr>';
       rows += '<tr><td colspan="4" style="background:#dcfce7;font-weight:bold;">Closing Balance</td><td style="text-align:right;background:#dcfce7;font-weight:bold;">' + inr(m.closing) + '</td><td style="text-align:right;background:#dcfce7;">-</td></tr>';
     });
-    return '<h2 style="text-align:center;">ANNUAL INCOME &amp; EXPENDITURE RETURN (' + esc(L.period) + ')</h2>' +
+    if (!rows) rows = '<tr><td colspan="6" style="text-align:center;">Transaction dah luh a la awm lo.</td></tr>';
+    return '<h2 style="text-align:center;">ANNUAL INCOME &amp; EXPENDITURE RETURN (' + esc(S.label) + ')</h2>' +
       '<table><thead><tr><th>Sl.</th><th>Ni</th><th>Voucher/Receipt</th><th>Particulars</th><th style="text-align:right;">Sum Lut (&#8377;)</th><th style="text-align:right;">Sum Hman (&#8377;)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<table style="width:65%;margin-left:auto;"><thead><tr><th colspan="2">A Hnuaia Summary (' + esc(L.period) + ')</th></tr></thead><tbody>' +
-      '<tr><td><strong>Opening Balance</strong></td><td style="text-align:right;">' + inr(L.opening) + '</td></tr>' +
-      '<tr><td><strong>Total Income</strong></td><td style="text-align:right;">' + inr(L.totalIncome) + '</td></tr>' +
-      '<tr><td><strong>A Vaiin (Opening Balance + Total Income)</strong></td><td style="text-align:right;"><strong>' + inr(L.combined) + '</strong></td></tr>' +
-      '<tr><td><strong>Total Expenditure</strong></td><td style="text-align:right;">' + inr(L.totalExpenditure) + '</td></tr>' +
-      '<tr style="background:#dcfce7;"><td><strong>Closing Balance (Kut-a Sum Awm)</strong></td><td style="text-align:right;"><strong>' + inr(L.closing) + '</strong></td></tr></tbody></table>';
+      '<table style="width:65%;margin-left:auto;"><thead><tr><th colspan="2">A Hnuaia Summary (' + esc(S.label) + ')</th></tr></thead><tbody>' +
+      '<tr><td><strong>Opening Balance</strong></td><td style="text-align:right;">' + inr(S.opening) + '</td></tr>' +
+      '<tr><td><strong>Total Income</strong></td><td style="text-align:right;">' + inr(S.totalIncome) + '</td></tr>' +
+      '<tr><td><strong>A Vaiin (Opening Balance + Total Income)</strong></td><td style="text-align:right;"><strong>' + inr(S.combined) + '</strong></td></tr>' +
+      '<tr><td><strong>Total Expenditure</strong></td><td style="text-align:right;">' + inr(S.totalExpenditure) + '</td></tr>' +
+      '<tr style="background:#dcfce7;"><td><strong>Closing Balance (Kut-a Sum Awm)</strong></td><td style="text-align:right;"><strong>' + inr(S.closing) + '</strong></td></tr></tbody></table>';
   }
   function printSumDinhmun() { openPrint('Annual Income & Expenditure Return', buildSumExportHtml()); }
   function exportSumDinhmunExcel() { downloadExcel('Chawngbawla_Sum_Dinhmun.xls', buildSumExportHtml()); }
