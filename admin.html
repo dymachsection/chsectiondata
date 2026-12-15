@@ -1191,11 +1191,6 @@
           <div><label>Condition</label><input type="text" id="aCond" placeholder="A ṭha"></div>
 
           <div><label>Hawhman Rate (&#8377;)</label><input type="number" id="aRate" min="0" value="5"></div>
-          <div><label>Hawhtu Hming (Borrower)</label><input type="text" id="aBorrower" placeholder="Pu K. Lalthlamuana"></div>
-          <div><label>Borrower Phone</label><input type="tel" id="aPhone" placeholder="98623-XXXXX"></div>
-          <div><label>Date Borrowed</label><input type="date" id="aDate"></div>
-
-          <div><label>Return Date</label><input type="date" id="aRetDate"></div>
           <div>
             <label>Status</label>
             <select id="aStatus"><option value="Dah Let Tawh">Dah Let Tawh</option><option value="Hawh Mek">Hawh Mek</option></select>
@@ -1217,7 +1212,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Sl.</th><th>Bungrua</th><th>Total / Avail</th><th>Condition</th><th class="text-right">Rate (&#8377;)</th><th>Hawhtu &amp; Phone</th><th>Dates</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Sl.</th><th>Bungrua</th><th>Total / Avail</th><th>Condition</th><th class="text-right">Rate (&#8377;)</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="tbodyAssets"></tbody>
           </table>
@@ -1515,7 +1510,7 @@
         ]
       },
       assets: [
-        { id: 601, name: 'Plastic Thutthleng', stock: 150, avail: 150, condition: 'A ṭha', rate: 5, borrower: '', phone: '', date: '', retDate: '', status: 'Dah Let Tawh' }
+        { id: 601, name: 'Plastic Thutthleng', stock: 150, avail: 150, condition: 'A ṭha', rate: 5, status: 'Dah Let Tawh' }
       ],
       news: [
         { id: 701, title: 'Section Committee Inkhawm Hriattirna', date: curYr + '-03-10', priority: 'Pawimawh Bik', details: 'Zan dar 7:00-ah Section Hall-ah kim taka kal khawm tur a ni.', fileData: '', fileName: '', fileType: '', fileUrl: '' }
@@ -3566,10 +3561,6 @@
       avail: Number(document.getElementById('aAvail').value) || 0,
       condition: document.getElementById('aCond').value.trim() || 'A ṭha',
       rate: Number(document.getElementById('aRate').value) || 0,
-      borrower: document.getElementById('aBorrower').value.trim(),
-      phone: document.getElementById('aPhone').value.trim(),
-      date: document.getElementById('aDate').value,
-      retDate: document.getElementById('aRetDate').value,
       status: document.getElementById('aStatus').value
     };
     if (editId) {
@@ -3587,17 +3578,13 @@
     document.getElementById('aAvail').value = a.avail || 0;
     document.getElementById('aCond').value = a.condition || '';
     document.getElementById('aRate').value = a.rate || 0;
-    document.getElementById('aBorrower').value = a.borrower || '';
-    document.getElementById('aPhone').value = a.phone || '';
-    document.getElementById('aDate').value = a.date || '';
-    document.getElementById('aRetDate').value = a.retDate || '';
     document.getElementById('aStatus').value = a.status || 'Dah Let Tawh';
     document.getElementById('aFormTitle').textContent = 'Bungrua Edit Mek';
     document.getElementById('aSaveBtn').textContent = '✓ Update';
     document.getElementById('aCancelBtn').classList.remove('hidden');
   }
   function resetAssetForm() {
-    ['aEditId','aName','aCond','aBorrower','aPhone','aDate','aRetDate'].forEach(function (i) { document.getElementById(i).value = ''; });
+    ['aEditId','aName','aCond'].forEach(function (i) { document.getElementById(i).value = ''; });
     document.getElementById('aStock').value = 10;
     document.getElementById('aAvail').value = 10;
     document.getElementById('aRate').value = 5;
@@ -3613,16 +3600,16 @@
   function renderAssets() {
     document.getElementById('tbodyAssets').innerHTML = (state.assets || []).map(function (a, i) {
       var st = a.status === 'Hawh Mek' ? '<span class="badge b-amber">Hawh Mek</span>' : '<span class="badge b-green">Dah Let Tawh</span>';
-      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(a.name) + '</strong></td><td>' + esc(a.stock) + ' / ' + esc(a.avail) + '</td><td>' + esc(a.condition || '-') + '</td><td class="text-right">' + inr(a.rate) + '</td><td>' + esc(a.borrower || '-') + (a.phone ? ' (' + esc(a.phone) + ')' : '') + '</td><td class="nowrap">' + esc(dmy(a.date)) + ' &rarr; ' + esc(dmy(a.retDate)) + '</td><td>' + st + '</td>' +
+      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(a.name) + '</strong></td><td>' + esc(a.stock) + ' / ' + esc(a.avail) + '</td><td>' + esc(a.condition || '-') + '</td><td class="text-right">' + inr(a.rate) + '</td><td>' + st + '</td>' +
         '<td class="nowrap"><button type="button" class="btn btn-outline btn-sm" onclick="editAsset(' + a.id + ')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteAsset(' + a.id + ')">Paih</button></td></tr>';
-    }).join('') || '<tr><td colspan="9" class="text-center">Bungrua a awm lo.</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="text-center">Bungrua a awm lo.</td></tr>';
   }
   function buildAssetsExportHtml() {
     var rows = (state.assets || []).map(function (a, i) {
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.stock) + '</td><td>' + esc(a.avail) + '</td><td>' + esc(a.condition || '-') + '</td><td style="text-align:right;">' + inr(a.rate) + '</td><td>' + esc(a.borrower || '-') + '</td><td>' + esc(a.status) + '</td></tr>';
-    }).join('') || '<tr><td colspan="8" style="text-align:center;">Bungrua a awm lo</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.stock) + '</td><td>' + esc(a.avail) + '</td><td>' + esc(a.condition || '-') + '</td><td style="text-align:right;">' + inr(a.rate) + '</td><td>' + esc(a.status) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;">Bungrua a awm lo</td></tr>';
     return '<h2 style="text-align:center;">BUNGRUA &amp; HAWHMAN LIST</h2>' +
-      '<table><thead><tr><th>Sl.</th><th>Bungrua</th><th>Total</th><th>Avail</th><th>Condition</th><th style="text-align:right;">Rate</th><th>Hawhtu</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      '<table><thead><tr><th>Sl.</th><th>Bungrua</th><th>Total</th><th>Avail</th><th>Condition</th><th style="text-align:right;">Rate</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
   function printAssets() { openPrintWin('Bungrua & Hawhman', buildAssetsExportHtml()); }
   function exportAssetsExcel() { downloadExcel('Chawngbawla_Bungrua.xls', buildAssetsExportHtml()); }
